@@ -5,7 +5,7 @@ const numbers = z.array(z.number());
 const sparseNumbers = z.array(z.number().nullable());
 
 export const openMeteoForecastSchema = z.object({
-  utc_offset_seconds: z.number(),
+  timezone: z.string(),
   current: z.object({
     time: z.number(),
     temperature_2m: z.number(),

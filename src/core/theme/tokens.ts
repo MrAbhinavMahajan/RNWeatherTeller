@@ -11,6 +11,12 @@ export const type = {
 } as const;
 
 /** Colours of the slide-up sheets. The contrast ratio is 18:1. */
-export const sheet = { ink: '#FFFFFF', surface: '#0B1220', field: 'rgba(255,255,255,0.12)' } as const;
+export const sheet = {
+  ink: '#FFFFFF',
+  surface: '#0B1220',
+  /** Opaque panel above `surface`, for a sheet over a sheet. */
+  raised: '#1A2233',
+  field: 'rgba(255,255,255,0.12)',
+} as const;
 
 export const tabularNums = { fontVariant: ['tabular-nums'] } as const;

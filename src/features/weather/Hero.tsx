@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -7,15 +8,16 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import type { WeatherSnapshot } from '@/core/domain/weather';
+import { formatTime } from '@/core/engines/formatters';
 import { buildHumanSummary } from '@/core/engines/humanSummary';
 import type { SkySample } from '@/core/engines/skyTimeline';
-import { formatLocalTime } from '@/core/engines/timezone';
-import { displayTemperature } from '@/core/engines/units';
+import { convertTemperature } from '@/core/engines/units';
 import { compareToYesterday } from '@/core/engines/vsYesterday';
+import { deltaText, summaryText } from '@/core/i18n/weatherText';
 import type { Polarity } from '@/core/theme/atmosphere';
 import { radius, spacing, tabularNums, type } from '@/core/theme/tokens';
+import { useFormattedWeather } from '@/features/settings/useFormattedWeather';
 import { AnimatedText } from '@/shared/AnimatedText';
-import { usePreferences } from '@/features/settings/store';
 import { GlassCard } from '@/shared/GlassCard';
 
 interface HeroProps {
@@ -37,20 +39,25 @@ export function Hero({
   cityName,
   onPressCity,
   onPressSettings,
-  snapshot, sky, scrub, textColor, restPolarity,
+  snapshot,
+  sky,
+  scrub,
+  textColor,
+  restPolarity,
   nowOnly,
 }: HeroProps) {
-  const unit = usePreferences((state) => state.temperatureUnit);
-  const clockFormat = usePreferences((state) => state.clock);
-  const { current, daily, utcOffsetSeconds } = snapshot;
+  const { t } = useTranslation();
+  const format = useFormattedWeather();
+  const { current, daily, timeZone } = snapshot;
+  const clockFormat = format.clock(timeZone);
+  const unit = format.temp;
+
   const today = daily.findLast((day) => day.time <= current.time);
   const delta = compareToYesterday(snapshot, unit);
-  const updatedAt = `Updated ${formatLocalTime(current.time, utcOffsetSeconds, clockFormat)}`;
+  const updatedAt = t('hero.updated', { time: formatTime(current.time, clockFormat) });
 
-  const clock = useDerivedValue(() =>
-    scrub.get() === 0 ? updatedAt : formatLocalTime(sky.get().time, utcOffsetSeconds, clockFormat),
-  );
-  const temperature = useDerivedValue(() => `${displayTemperature(sky.get().temperatureC, unit)}°`);
+  const clock = useDerivedValue(() => (scrub.get() === 0 ? updatedAt : formatTime(sky.get().time, clockFormat)));
+  const temperature = useDerivedValue(() => `${Math.round(convertTemperature(sky.get().temperatureC, unit))}°`);
   const color = useAnimatedStyle(() => ({ color: textColor.get() }));
 
   return (
@@ -58,7 +65,7 @@ export function Hero({
       <View>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${cityName}. Open the city list.`}
+          accessibilityLabel={t('hero.openCities', { city: cityName })}
           hitSlop={spacing.sm}
           onPress={onPressCity}
           style={styles.city}>
@@ -66,7 +73,7 @@ export function Hero({
         </Pressable>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Settings"
+          accessibilityLabel={t('hero.settings')}
           hitSlop={spacing.sm}
           onPress={onPressSettings}
           style={styles.settings}>
@@ -78,21 +85,23 @@ export function Hero({
       <View style={styles.readout}>
         <AnimatedText
           text={temperature}
-          initialText={`${displayTemperature(current.temperatureC, unit)}°`}
+          initialText={`${format.temperature(current.temperatureC)}°`}
           style={[type.hero, tabularNums, color]}
         />
         {today && (
           <Animated.Text style={[type.label, tabularNums, color]}>
-            H {displayTemperature(today.maxC, unit)}° · L {displayTemperature(today.minC, unit)}°
+            {t('hero.highLow', { high: format.temperature(today.maxC), low: format.temperature(today.minC) })}
           </Animated.Text>
         )}
         <Animated.View style={nowOnly}>
           <Animated.Text style={[type.body, styles.summary, color]}>
-            {buildHumanSummary(snapshot, clockFormat).text}
+            {summaryText(t, buildHumanSummary(snapshot), clockFormat)}
           </Animated.Text>
           {delta && (
             <GlassCard polarity={restPolarity} style={styles.pill}>
-              <Animated.Text style={[type.label, tabularNums, color]}>vs. yesterday: {delta}</Animated.Text>
+              <Animated.Text style={[type.label, tabularNums, color]}>
+                {t('hero.vsYesterday', { delta: deltaText(t, delta) })}
+              </Animated.Text>
             </GlassCard>
           )}
         </Animated.View>
@@ -104,8 +113,8 @@ export function Hero({
 const styles = StyleSheet.create({
   root: { flex: 1, paddingHorizontal: spacing.md, paddingTop: spacing.sm },
   city: { alignSelf: 'flex-start' },
-  settings: { position: 'absolute', top: 0, right: 0 },
-  readout: { position: 'absolute', top: '34%', left: spacing.md, right: spacing.md },
+  settings: { position: 'absolute', top: 0, end: 0 },
+  readout: { position: 'absolute', top: '34%', start: spacing.md, end: spacing.md },
   summary: { marginTop: spacing.sm },
   pill: {
     alignSelf: 'flex-start',

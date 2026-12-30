@@ -1,20 +1,38 @@
-import type { SpeedUnit, TemperatureUnit } from '@/core/domain/preferences';
+import type { PrecipUnit, PressureUnit, TemperatureUnit, WindUnit } from '@/core/domain/settings';
 
-const KM_PER_MILE = 1.609344;
+/** Domain data stays in °C, km/h, mm and hPa. These functions convert for display only. */
 
-/** A temperature in whole degrees of the display unit. */
-export function displayTemperature(celsius: number, unit: TemperatureUnit): number {
+const WIND_PER_KMH: Record<WindUnit, number> = {
+  kmh: 1,
+  mph: 1 / 1.609344,
+  ms: 1 / 3.6,
+  kn: 1 / 1.852,
+};
+const MM_PER_INCH = 25.4;
+const PRESSURE_PER_HPA: Record<PressureUnit, number> = {
+  hpa: 1,
+  inhg: 1 / 33.8638866667,
+  mmhg: 1 / 1.33322387415,
+};
+
+export function convertTemperature(celsius: number, unit: TemperatureUnit): number {
   'worklet';
-  return Math.round(unit === 'F' ? (celsius * 9) / 5 + 32 : celsius);
+  return unit === 'f' ? (celsius * 9) / 5 + 32 : celsius;
 }
 
-/** A temperature difference in whole degrees of the display unit. */
-export function displayTemperatureDelta(deltaCelsius: number, unit: TemperatureUnit): number {
-  return Math.round(unit === 'F' ? (deltaCelsius * 9) / 5 : deltaCelsius);
+/** A difference between two temperatures. It has no 32° offset. */
+export function convertTemperatureDelta(deltaCelsius: number, unit: TemperatureUnit): number {
+  return unit === 'f' ? (deltaCelsius * 9) / 5 : deltaCelsius;
 }
 
-export function displaySpeed(kph: number, unit: SpeedUnit): { value: number; label: string } {
-  return unit === 'mph'
-    ? { value: Math.round(kph / KM_PER_MILE), label: 'mph' }
-    : { value: Math.round(kph), label: 'km/h' };
+export function convertWind(kmh: number, unit: WindUnit): number {
+  return kmh * WIND_PER_KMH[unit];
+}
+
+export function convertPrecip(mm: number, unit: PrecipUnit): number {
+  return unit === 'in' ? mm / MM_PER_INCH : mm;
+}
+
+export function convertPressure(hpa: number, unit: PressureUnit): number {
+  return hpa * PRESSURE_PER_HPA[unit];
 }

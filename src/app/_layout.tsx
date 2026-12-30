@@ -5,13 +5,18 @@ import { Stack } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { resolveSettings } from '@/core/engines/resolveSettings';
+import { initI18n } from '@/core/i18n';
 import { kvStorage } from '@/core/storage/kv';
+import { deviceLocale } from '@/features/settings/device';
+import { useLanguageSync } from '@/features/settings/language';
+import { useSettingsStore } from '@/features/settings/store';
 
 export { ErrorBoundary } from 'expo-router';
 
 const ONE_DAY = 24 * 60 * 60_000;
 /** Change this when the shape of a cached query changes. Old caches are then dropped. */
-const CACHE_VERSION = '4';
+const CACHE_VERSION = '5';
 
 // gcTime must cover maxAge, or restored queries are dropped before first use.
 const queryClient = new QueryClient({ defaultOptions: { queries: { gcTime: ONE_DAY } } });
@@ -26,7 +31,12 @@ const persistOptions = {
   },
 };
 
+// The settings store reads MMKV synchronously, so the first render is in the correct language.
+initI18n(resolveSettings(useSettingsStore.getState(), deviceLocale()).language);
+
 export default function RootLayout() {
+  useLanguageSync();
+
   return (
     <GestureHandlerRootView style={styles.root}>
       <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>

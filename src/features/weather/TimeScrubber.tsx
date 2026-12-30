@@ -1,5 +1,5 @@
-import * as Haptics from 'expo-haptics';
-import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { I18nManager, StyleSheet, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   clamp,
@@ -11,36 +11,37 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { formatHour } from '@/core/engines/formatters';
 import type { SkyTimeline } from '@/core/engines/skyTimeline';
-import { formatLocalHour } from '@/core/engines/timezone';
 import { spacing, tabularNums } from '@/core/theme/tokens';
-import { usePreferences } from '@/features/settings/store';
+import { selectionHaptic } from '@/features/settings/selectionHaptic';
+import { useFormattedWeather } from '@/features/settings/useFormattedWeather';
 
 const LABEL_EVERY = 4;
 const LABEL_WIDTH = 48;
 const RETURN_MS = 400;
-
-function hourTick() {
-  void Haptics.selectionAsync();
-}
+/** Time runs from the start side: left in LTR, right in RTL. Touch x and `translateX` are physical. */
+const RTL = I18nManager.isRTL;
 
 interface TimeScrubberProps {
   timeline: SkyTimeline;
-  utcOffsetSeconds: number;
+  timeZone: string;
   /** Written here: 0 = now, n = the nth forecast hour. Returns to 0 on release. */
   scrub: SharedValue<number>;
   textColor: SharedValue<string>;
 }
 
-export function TimeScrubber({ timeline, utcOffsetSeconds, scrub, textColor }: TimeScrubberProps) {
-  const clock = usePreferences((state) => state.clock);
+export function TimeScrubber({ timeline, timeZone, scrub, textColor }: TimeScrubberProps) {
+  const { t } = useTranslation();
+  const clock = useFormattedWeather().clock(timeZone);
   const lastIndex = timeline.frames.length - 1;
   const trackWidth = useSharedValue(1);
   const dragging = useSharedValue(false);
 
   const scrubTo = (x: number) => {
     'worklet';
-    scrub.set(clamp(x / trackWidth.get(), 0, 1) * lastIndex);
+    const fraction = clamp(x / trackWidth.get(), 0, 1);
+    scrub.set((RTL ? 1 - fraction : fraction) * lastIndex);
   };
   const pan = usePanGesture({
     minDistance: 0,
@@ -64,7 +65,7 @@ export function TimeScrubber({ timeline, utcOffsetSeconds, scrub, textColor }: T
     () => Math.round(scrub.get()),
     (hour, previousHour) => {
       if (dragging.get() && previousHour !== null && hour !== previousHour) {
-        scheduleOnRN(hourTick);
+        scheduleOnRN(selectionHaptic);
       }
     },
   );
@@ -72,24 +73,24 @@ export function TimeScrubber({ timeline, utcOffsetSeconds, scrub, textColor }: T
   const labelColor = useAnimatedStyle(() => ({ color: textColor.get() }));
   const tickColor = useAnimatedStyle(() => ({ backgroundColor: textColor.get() }));
   const thumb = useAnimatedStyle(() => ({
-    transform: [{ translateX: (scrub.get() / lastIndex) * trackWidth.get() }],
+    transform: [{ translateX: (RTL ? -1 : 1) * (scrub.get() / lastIndex) * trackWidth.get() }],
   }));
 
   return (
     <GestureDetector gesture={pan}>
       <View
         style={styles.track}
-        accessibilityLabel="24-hour forecast. Drag to preview an hour."
+        accessibilityLabel={t('scrubber.label')}
         onLayout={(event) => trackWidth.set(event.nativeEvent.layout.width)}>
         {timeline.frames.map((frame, index) => {
-          const left = `${(index / lastIndex) * 100}%` as const;
+          const start = `${(index / lastIndex) * 100}%` as const;
           const labelled = index % LABEL_EVERY === 0;
           return (
-            <View key={frame.time} style={[styles.slot, { left }]}>
+            <View key={frame.time} style={[styles.slot, { start }]}>
               <Animated.View style={[styles.tick, labelled && styles.tickTall, tickColor]} />
               {labelled && (
                 <Animated.Text style={[styles.label, tabularNums, labelColor]}>
-                  {index === 0 ? 'Now' : formatLocalHour(frame.time, utcOffsetSeconds, clock)}
+                  {index === 0 ? t('common.now') : formatHour(frame.time, clock)}
                 </Animated.Text>
               )}
             </View>
@@ -114,5 +115,5 @@ const styles = StyleSheet.create({
     lineHeight: 16,
     fontWeight: '500',
   },
-  thumb: { position: 'absolute', top: 0, left: -1, width: 2, height: spacing.md, borderRadius: 1 },
+  thumb: { position: 'absolute', top: 0, start: -1, width: 2, height: spacing.md, borderRadius: 1 },
 });

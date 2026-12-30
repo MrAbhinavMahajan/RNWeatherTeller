@@ -1,0 +1,222 @@
+{
+  "common": {
+    "now": "الآن",
+    "today": "اليوم",
+    "tryAgain": "أعد المحاولة",
+    "done": "تم"
+  },
+  "status": {
+    "loading": "جارٍ تحميل الطقس…",
+    "unavailable": "بيانات الطقس غير متاحة."
+  },
+  "hero": {
+    "updated": "آخر تحديث {{time}}",
+    "highLow": "العظمى {{high}}° · الصغرى {{low}}°",
+    "vsYesterday": "مقارنةً بالأمس: {{delta}}",
+    "openCities": "{{city}}. افتح قائمة المدن.",
+    "settings": "الإعدادات"
+  },
+  "feel": {
+    "freezing": "شديد البرودة",
+    "cold": "بارد",
+    "cool": "مائل للبرودة",
+    "mild": "معتدل",
+    "warm": "دافئ",
+    "hot": "حار"
+  },
+  "sky": {
+    "clear": "صافٍ",
+    "partlyCloudy": "غائم جزئيًا",
+    "overcast": "غائم",
+    "fog": "ضبابي",
+    "drizzle": "مصحوب برذاذ",
+    "rain": "ماطر",
+    "snow": "مثلج",
+    "thunderstorm": "عاصف"
+  },
+  "summary": {
+    "thunderstormNow": "عاصفة رعدية الآن. ابقَ في الداخل.",
+    "thunderstormAt": "عاصفة رعدية نحو الساعة {{time}}. خطّط للبقاء في الداخل.",
+    "dangerousWind": "رياح خطرة. ثبّت الأشياء غير المثبّتة.",
+    "snowNow": "الطقس {{feel}} ومثلج. ارتدِ ملابس دافئة ومقاومة للماء.",
+    "rainNow": "الطقس {{feel}} و{{sky}}. خذ مظلة.",
+    "rainSoon": "الطقس {{feel}} و{{sky}}. يُحتمل هطول المطر نحو الساعة {{time}}، فخذ سترة خفيفة.",
+    "veryHot": "حرّ شديد. ابقَ في الظل واشرب الماء.",
+    "uvHigh": "الطقس {{feel}} و{{sky}}. الأشعة فوق البنفسجية مرتفعة جدًا، فاستخدم واقي الشمس.",
+    "freezing": "برد قارس. ارتدِ ملابس عازلة.",
+    "windy": "الطقس {{feel}} والرياح قوية. سترة واقية من الرياح مفيدة.",
+    "breezy": "الطقس {{feel}} مع نسيم خفيف.",
+    "calm": "الطقس {{feel}} و{{sky}}."
+  },
+  "delta": {
+    "same": "مثل الأمس",
+    "warmer_zero": "مثل الأمس",
+    "warmer_one": "أدفأ بدرجة واحدة",
+    "warmer_two": "أدفأ بدرجتين",
+    "warmer_few": "أدفأ بـ {{count}} درجات",
+    "warmer_many": "أدفأ بـ {{count}} درجة",
+    "warmer_other": "أدفأ بـ {{count}} درجة",
+    "cooler_zero": "مثل الأمس",
+    "cooler_one": "أبرد بدرجة واحدة",
+    "cooler_two": "أبرد بدرجتين",
+    "cooler_few": "أبرد بـ {{count}} درجات",
+    "cooler_many": "أبرد بـ {{count}} درجة",
+    "cooler_other": "أبرد بـ {{count}} درجة",
+    "muchMoreHumid": "أكثر رطوبة بكثير",
+    "moreHumid": "أكثر رطوبة",
+    "lessHumid": "أقل رطوبة",
+    "muchLessHumid": "أقل رطوبة بكثير",
+    "withHumidity": "{{temperature}}، {{humidity}}"
+  },
+  "rain": {
+    "title": "الساعة القادمة",
+    "none": "لا مطر خلال الساعة القادمة.",
+    "allHour": "مطر طوال الساعة القادمة.",
+    "startsIn_zero": "يبدأ المطر الآن.",
+    "startsIn_one": "يبدأ المطر بعد دقيقة واحدة.",
+    "startsIn_two": "يبدأ المطر بعد دقيقتين.",
+    "startsIn_few": "يبدأ المطر بعد {{count}} دقائق.",
+    "startsIn_many": "يبدأ المطر بعد {{count}} دقيقة.",
+    "startsIn_other": "يبدأ المطر بعد {{count}} دقيقة.",
+    "stopsIn_zero": "يتوقف المطر الآن.",
+    "stopsIn_one": "يتوقف المطر بعد دقيقة واحدة.",
+    "stopsIn_two": "يتوقف المطر بعد دقيقتين.",
+    "stopsIn_few": "يتوقف المطر بعد {{count}} دقائق.",
+    "stopsIn_many": "يتوقف المطر بعد {{count}} دقيقة.",
+    "stopsIn_other": "يتوقف المطر بعد {{count}} دقيقة."
+  },
+  "aqi": {
+    "title": {
+      "us_epa": "المؤشر الأمريكي",
+      "eu_eaqi": "المؤشر الأوروبي",
+      "in_naqi": "المؤشر الهندي"
+    },
+    "pm25": "PM2.5 {{value}} µg/m³",
+    "band": {
+      "good": "جيد",
+      "fair": "مقبول",
+      "satisfactory": "مُرضٍ",
+      "moderate": "متوسط",
+      "sensitive": "غير صحي للفئات الحساسة",
+      "unhealthy": "غير صحي",
+      "veryUnhealthy": "غير صحي جدًا",
+      "hazardous": "خطِر",
+      "poor": "سيئ",
+      "veryPoor": "سيئ جدًا",
+      "extremelyPoor": "سيئ للغاية",
+      "severe": "شديد"
+    }
+  },
+  "uv": {
+    "title": "مؤشر الأشعة فوق البنفسجية",
+    "low": "منخفض",
+    "moderate": "متوسط",
+    "high": "مرتفع",
+    "veryHigh": "مرتفع جدًا",
+    "extreme": "شديد"
+  },
+  "sun": {
+    "title": "الشمس",
+    "rise": "الشروق {{time}}",
+    "set": "الغروب {{time}}",
+    "goldenNow": "الساعة الذهبية الآن",
+    "goldenInMinutes_zero": "الساعة الذهبية الآن",
+    "goldenInMinutes_one": "الساعة الذهبية بعد دقيقة واحدة",
+    "goldenInMinutes_two": "الساعة الذهبية بعد دقيقتين",
+    "goldenInMinutes_few": "الساعة الذهبية بعد {{count}} دقائق",
+    "goldenInMinutes_many": "الساعة الذهبية بعد {{count}} دقيقة",
+    "goldenInMinutes_other": "الساعة الذهبية بعد {{count}} دقيقة",
+    "goldenInHours_zero": "الساعة الذهبية الآن",
+    "goldenInHours_one": "الساعة الذهبية بعد نحو ساعة",
+    "goldenInHours_two": "الساعة الذهبية بعد نحو ساعتين",
+    "goldenInHours_few": "الساعة الذهبية بعد نحو {{count}} ساعات",
+    "goldenInHours_many": "الساعة الذهبية بعد نحو {{count}} ساعة",
+    "goldenInHours_other": "الساعة الذهبية بعد نحو {{count}} ساعة"
+  },
+  "wind": {
+    "title": "الرياح",
+    "from": "{{unit}} من {{direction}}",
+    "unit": {
+      "kmh": "كم/س",
+      "mph": "ميل/س",
+      "ms": "م/ث",
+      "kn": "عقدة"
+    },
+    "direction": {
+      "N": "الشمال",
+      "NE": "الشمال الشرقي",
+      "E": "الشرق",
+      "SE": "الجنوب الشرقي",
+      "S": "الجنوب",
+      "SW": "الجنوب الغربي",
+      "W": "الغرب",
+      "NW": "الشمال الغربي"
+    }
+  },
+  "week": {
+    "title": "7 أيام"
+  },
+  "scrubber": {
+    "label": "توقعات 24 ساعة. اسحب لمعاينة ساعة."
+  },
+  "cities": {
+    "search": "ابحث عن مدينة",
+    "useMyLocation": "استخدم موقعي",
+    "finding": "جارٍ تحديد موقعك…",
+    "permissionOff": "إذن الموقع متوقف. فعّله من الإعدادات.",
+    "locationUnavailable": "موقعك غير متاح.",
+    "searchUnavailable": "البحث غير متاح.",
+    "noResult": "لم يُعثر على مدينة.",
+    "moveUp": "انقل {{city}} إلى الأعلى",
+    "moveDown": "انقل {{city}} إلى الأسفل",
+    "delete": "احذف {{city}}",
+    "currentLocation": "الموقع الحالي",
+    "myLocation": "موقعي"
+  },
+  "settings": {
+    "language": "اللغة",
+    "systemLanguage": "لغة النظام",
+    "units": "الوحدات",
+    "temperature": "درجة الحرارة",
+    "auto": "تلقائي",
+    "windSpeed": "سرعة الرياح",
+    "timeFormat": "الوقت",
+    "system": "النظام",
+    "h12": "12 ساعة",
+    "h24": "24 ساعة",
+    "airQuality": "جودة الهواء",
+    "aqiStandard": "معيار مؤشر جودة الهواء",
+    "aqi": {
+      "auto": "تلقائي (حسب المنطقة)",
+      "us_epa": "الأمريكي EPA",
+      "in_naqi": "الهندي NAQI",
+      "eu_eaqi": "الأوروبي EAQI"
+    },
+    "aqiHint": "القيمة الهندية تقدير من PM2.5 و PM10 فقط.",
+    "personal": "شخصي",
+    "lens": "عدسة نمط الحياة",
+    "lensOption": {
+      "general": "عام",
+      "runner": "عدّاء",
+      "commuter": "متنقّل",
+      "photographer": "تصوير"
+    },
+    "lensHint": "تنقل بطاقات نشاطك إلى الأعلى.",
+    "haptics": "الاهتزاز اللمسي",
+    "on": "تشغيل",
+    "off": "إيقاف",
+    "data": "البيانات",
+    "clearCache": "امسح ذاكرة التوقعات المؤقتة",
+    "cacheCleared": "مُسحت ذاكرة التوقعات المؤقتة",
+    "locationPermission": "إذن الموقع",
+    "permission": {
+      "granted": "مسموح",
+      "denied": "غير مسموح",
+      "undetermined": "لم يُطلب"
+    },
+    "reloadTitle": "سيتغيّر اتجاه النص",
+    "reloadNow": "سيُعاد تحميل Aether الآن لتغيير اتجاه الواجهة.",
+    "reloadManual": "أغلق Aether وافتحه من جديد لتغيير اتجاه الواجهة.",
+    "reload": "إعادة التحميل"
+  }
+}

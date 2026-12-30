@@ -26,7 +26,7 @@ export function snapshotWith(
   hourly: HourlyPoint[] = [],
 ): WeatherSnapshot {
   return {
-    utcOffsetSeconds: 7200,
+    timeZone: 'Europe/Zurich',
     current: { ...calm, ...current },
     hourly,
     daily: [],

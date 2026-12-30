@@ -1,8 +1,8 @@
-import type { AqiScale, LifestyleLens } from '@/core/domain/preferences';
+import type { AqiStandard, LifestyleLens } from '@/core/domain/settings';
 import type { WeatherSnapshot } from '@/core/domain/weather';
 
 import { describeNowcast } from './rainNowcast';
-import { aqiReading, uvCategory } from './scales';
+import { aqiReading, uvReading } from './scales';
 import { msToGoldenHour, sunEvents } from './sun';
 
 export type BentoCardId = 'rain' | 'airQuality' | 'uv' | 'sun' | 'wind' | 'sevenDay';
@@ -18,18 +18,22 @@ const LENS_BONUS: Record<LifestyleLens, Partial<Record<BentoCardId, number>>> = 
 };
 
 /** Card order, most relevant first. A card with no data is left out. */
-export function rankBentoCards(snapshot: WeatherSnapshot, lens: LifestyleLens, aqiScale: AqiScale): BentoCardId[] {
+export function rankBentoCards(
+  snapshot: WeatherSnapshot,
+  lens: LifestyleLens,
+  aqiStandard: AqiStandard,
+): BentoCardId[] {
   const { current, airQuality, nowcast, daily } = snapshot;
 
   const scores: [BentoCardId, number][] = [
     ['rain', describeNowcast(nowcast).active ? 100 : 20],
-    ['uv', !current.isDay ? 5 : uvCategory(current.uvIndex).elevated ? 85 : 25],
+    ['uv', !current.isDay ? 5 : uvReading(current.uvIndex).elevated ? 85 : 25],
     ['sun', msToGoldenHour(current.time, sunEvents(daily)) === null ? 35 : 80],
     ['wind', current.windKph >= WINDY_KPH ? 70 : 30],
     ['sevenDay', 50],
   ];
   if (airQuality) {
-    scores.push(['airQuality', aqiReading(airQuality, aqiScale).elevated ? 90 : 40]);
+    scores.push(['airQuality', aqiReading(airQuality, aqiStandard).elevated ? 90 : 40]);
   }
   const bonus = LENS_BONUS[lens];
   return scores

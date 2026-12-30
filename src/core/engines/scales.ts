@@ -1,43 +1,56 @@
-import type { AqiScale } from '@/core/domain/preferences';
+import type { AqiStandard } from '@/core/domain/settings';
 import type { AirQuality } from '@/core/domain/weather';
 
-export interface ScaleReading {
-  label: string;
+export type AqiBandKey = `aqi.band.${
+  | 'good'
+  | 'fair'
+  | 'satisfactory'
+  | 'moderate'
+  | 'sensitive'
+  | 'unhealthy'
+  | 'veryUnhealthy'
+  | 'hazardous'
+  | 'poor'
+  | 'veryPoor'
+  | 'extremelyPoor'
+  | 'severe'}`;
+export type UvBandKey = `uv.${'low' | 'moderate' | 'high' | 'veryHigh' | 'extreme'}`;
+export type DirectionKey = `wind.direction.${'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW'}`;
+
+export interface AqiReading {
+  value: number;
+  /** Translation key of the band name. */
+  band: AqiBandKey;
   /** True when the level calls for action. */
   elevated: boolean;
 }
 
-export interface AqiReading extends ScaleReading {
-  value: number;
-  scaleName: string;
-}
-
-/** `[upper limit of the index band, label]`, in ascending order. The last band has no limit. */
-type Bands = readonly (readonly [number, string])[];
+/** `[upper limit of the index band, band key]`, in ascending order. */
+type Bands = readonly (readonly [number, AqiBandKey])[];
 
 const US_BANDS: Bands = [
-  [50, 'Good'],
-  [100, 'Moderate'],
-  [150, 'Unhealthy for sensitive groups'],
-  [200, 'Unhealthy'],
-  [300, 'Very unhealthy'],
-  [Infinity, 'Hazardous'],
+  [50, 'aqi.band.good'],
+  [100, 'aqi.band.moderate'],
+  [150, 'aqi.band.sensitive'],
+  [200, 'aqi.band.unhealthy'],
+  [300, 'aqi.band.veryUnhealthy'],
+  [Infinity, 'aqi.band.hazardous'],
 ];
 const EU_BANDS: Bands = [
-  [20, 'Good'],
-  [40, 'Fair'],
-  [60, 'Moderate'],
-  [80, 'Poor'],
-  [100, 'Very poor'],
-  [Infinity, 'Extremely poor'],
+  [20, 'aqi.band.good'],
+  [40, 'aqi.band.fair'],
+  [60, 'aqi.band.moderate'],
+  [80, 'aqi.band.poor'],
+  [100, 'aqi.band.veryPoor'],
+  [Infinity, 'aqi.band.extremelyPoor'],
 ];
 const INDIA_BANDS: Bands = [
-  [50, 'Good'],
-  [100, 'Satisfactory'],
-  [200, 'Moderate'],
-  [300, 'Poor'],
-  [400, 'Very poor'],
-  [Infinity, 'Severe'],
+  [50, 'aqi.band.good'],
+  [100, 'aqi.band.satisfactory'],
+  [200, 'aqi.band.moderate'],
+  [300, 'aqi.band.poor'],
+  [400, 'aqi.band.veryPoor'],
+  [Infinity, 'aqi.band.severe'],
 ];
 
 /** CPCB (2014) breakpoints: `[concentration in µg/m³, sub-index]`. */
@@ -80,31 +93,31 @@ export function indiaAqi(air: AirQuality): number {
   return Math.round(Math.max(subIndex(air.pm25, INDIA_PM25), subIndex(air.pm10, INDIA_PM10)));
 }
 
-const SCALES: Record<AqiScale, { name: string; bands: Bands; elevatedAbove: number; value: (air: AirQuality) => number }> = {
-  us: { name: 'US AQI', bands: US_BANDS, elevatedAbove: 100, value: (air) => Math.round(air.usAqi) },
-  eu: { name: 'EU AQI', bands: EU_BANDS, elevatedAbove: 60, value: (air) => Math.round(air.europeanAqi) },
-  india: { name: 'India AQI', bands: INDIA_BANDS, elevatedAbove: 200, value: indiaAqi },
+const STANDARDS: Record<AqiStandard, { bands: Bands; elevatedAbove: number; value: (air: AirQuality) => number }> = {
+  us_epa: { bands: US_BANDS, elevatedAbove: 100, value: (air) => Math.round(air.usAqi) },
+  eu_eaqi: { bands: EU_BANDS, elevatedAbove: 60, value: (air) => Math.round(air.europeanAqi) },
+  in_naqi: { bands: INDIA_BANDS, elevatedAbove: 200, value: indiaAqi },
 };
 
-export function aqiReading(air: AirQuality, scale: AqiScale): AqiReading {
-  const { name, bands, elevatedAbove, value: valueOf } = SCALES[scale];
+export function aqiReading(air: AirQuality, standard: AqiStandard): AqiReading {
+  const { bands, elevatedAbove, value: valueOf } = STANDARDS[standard];
   const value = valueOf(air);
-  const label = bands.find(([limit]) => value <= limit)?.[1] ?? '';
-  return { value, label, elevated: value > elevatedAbove, scaleName: name };
+  const [, band] = bands.find(([limit]) => value <= limit) ?? bands[bands.length - 1];
+  return { value, band, elevated: value > elevatedAbove };
 }
 
-/** WHO UV index categories. */
-export function uvCategory(uvIndex: number): ScaleReading {
+/** WHO UV index categories. `elevated` starts at "high". */
+export function uvReading(uvIndex: number): { band: UvBandKey; elevated: boolean } {
   const uv = Math.round(uvIndex);
-  if (uv <= 2) return { label: 'Low', elevated: false };
-  if (uv <= 5) return { label: 'Moderate', elevated: false };
-  if (uv <= 7) return { label: 'High', elevated: true };
-  if (uv <= 10) return { label: 'Very high', elevated: true };
-  return { label: 'Extreme', elevated: true };
+  if (uv <= 2) return { band: 'uv.low', elevated: false };
+  if (uv <= 5) return { band: 'uv.moderate', elevated: false };
+  if (uv <= 7) return { band: 'uv.high', elevated: true };
+  if (uv <= 10) return { band: 'uv.veryHigh', elevated: true };
+  return { band: 'uv.extreme', elevated: true };
 }
 
-const CARDINALS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
-export function cardinalDirection(degrees: number): string {
-  return CARDINALS[Math.round(degrees / 45) % 8];
+export function cardinalDirection(degrees: number): DirectionKey {
+  return `wind.direction.${DIRECTIONS[Math.round(degrees / 45) % 8]}`;
 }

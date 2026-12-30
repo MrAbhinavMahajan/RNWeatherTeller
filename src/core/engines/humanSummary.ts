@@ -1,91 +1,64 @@
-import type { ClockFormat } from '@/core/domain/preferences';
-import type { ConditionKind, HourlyPoint, WeatherSnapshot } from '@/core/domain/weather';
+import type { ConditionKind, WeatherSnapshot } from '@/core/domain/weather';
 
-import { formatLocalHour, hoursBetween } from './timezone';
+import { hoursBetween } from './timezone';
 
 export type SummaryPriority = 'severe' | 'rain' | 'heat' | 'wind' | 'pleasant';
+export type FeelKey = `feel.${'freezing' | 'cold' | 'cool' | 'mild' | 'warm' | 'hot'}`;
+export type SkyKey = `sky.${ConditionKind}`;
 
-export interface HumanSummary {
-  priority: SummaryPriority;
-  text: string;
-}
+/**
+ * A translation key with its raw parameters. This engine holds no user text.
+ * `feel` and `sky` are translation keys. `time` is epoch ms, for the city clock.
+ */
+export type HumanSummary =
+  | { priority: 'severe'; key: 'summary.thunderstormNow' | 'summary.dangerousWind' }
+  | { priority: 'severe'; key: 'summary.thunderstormAt'; time: number }
+  | { priority: 'rain'; key: 'summary.snowNow'; feel: FeelKey }
+  | { priority: 'rain'; key: 'summary.rainNow'; feel: FeelKey; sky: SkyKey }
+  | { priority: 'rain'; key: 'summary.rainSoon'; feel: FeelKey; sky: SkyKey; time: number }
+  | { priority: 'heat'; key: 'summary.veryHot' | 'summary.freezing' }
+  | { priority: 'heat'; key: 'summary.uvHigh'; feel: FeelKey; sky: SkyKey }
+  | { priority: 'wind'; key: 'summary.windy'; feel: FeelKey }
+  | { priority: 'pleasant'; key: 'summary.breezy'; feel: FeelKey }
+  | { priority: 'pleasant'; key: 'summary.calm'; feel: FeelKey; sky: SkyKey };
 
 const LOOKAHEAD_HOURS = 6;
 const WET: readonly ConditionKind[] = ['drizzle', 'rain', 'thunderstorm'];
 
-const SKY_WORD: Record<ConditionKind, string> = {
-  clear: 'clear',
-  partlyCloudy: 'partly cloudy',
-  overcast: 'overcast',
-  fog: 'foggy',
-  drizzle: 'drizzly',
-  rain: 'rainy',
-  snow: 'snowy',
-  thunderstorm: 'stormy',
-};
-
-function temperatureWord(apparentC: number): string {
-  if (apparentC <= 0) return 'Freezing';
-  if (apparentC <= 10) return 'Cold';
-  if (apparentC <= 17) return 'Cool';
-  if (apparentC <= 24) return 'Mild';
-  if (apparentC <= 30) return 'Warm';
-  return 'Hot';
+function feelOf(apparentC: number): FeelKey {
+  if (apparentC <= 0) return 'feel.freezing';
+  if (apparentC <= 10) return 'feel.cold';
+  if (apparentC <= 17) return 'feel.cool';
+  if (apparentC <= 24) return 'feel.mild';
+  if (apparentC <= 30) return 'feel.warm';
+  return 'feel.hot';
 }
 
-export function buildHumanSummary(snapshot: WeatherSnapshot, clock: ClockFormat): HumanSummary {
-  const { current, hourly, utcOffsetSeconds } = snapshot;
+/** Priority: Severe > Rain > Heat/UV > Wind > Pleasant. */
+export function buildHumanSummary(snapshot: WeatherSnapshot): HumanSummary {
+  const { current, hourly } = snapshot;
   const upcoming = hourly.filter((point) => {
     const hours = hoursBetween(current.time, point.time);
     return hours > 0 && hours <= LOOKAHEAD_HOURS;
   });
-  const hourOf = (point: HourlyPoint) => formatLocalHour(point.time, utcOffsetSeconds, clock);
-  const feel = temperatureWord(current.apparentC);
+  const feel = feelOf(current.apparentC);
+  const sky: SkyKey = `sky.${current.condition}`;
 
-  if (current.condition === 'thunderstorm') {
-    return { priority: 'severe', text: 'Thunderstorm now. Stay indoors.' };
-  }
+  if (current.condition === 'thunderstorm') return { priority: 'severe', key: 'summary.thunderstormNow' };
   const storm = upcoming.find((point) => point.condition === 'thunderstorm');
-  if (storm) {
-    return {
-      priority: 'severe',
-      text: `Thunderstorm around ${hourOf(storm)}. Plan to be indoors.`,
-    };
-  }
-  if (current.windKph >= 70) {
-    return { priority: 'severe', text: 'Dangerous wind. Secure loose items.' };
-  }
+  if (storm) return { priority: 'severe', key: 'summary.thunderstormAt', time: storm.time };
+  if (current.windKph >= 70) return { priority: 'severe', key: 'summary.dangerousWind' };
 
-  if (current.condition === 'snow') {
-    return { priority: 'rain', text: `${feel} & snowy. Wear warm, waterproof layers.` };
-  }
-  if (WET.includes(current.condition)) {
-    return { priority: 'rain', text: `${feel} & ${SKY_WORD[current.condition]}. Take an umbrella.` };
-  }
-  const rain = upcoming.find(
-    (point) => point.precipProbabilityPct >= 50 || WET.includes(point.condition),
-  );
-  if (rain) {
-    return {
-      priority: 'rain',
-      text: `${feel} & ${SKY_WORD[current.condition]}. Rain likely around ${hourOf(rain)}—grab a light shell.`,
-    };
-  }
+  if (current.condition === 'snow') return { priority: 'rain', key: 'summary.snowNow', feel };
+  if (WET.includes(current.condition)) return { priority: 'rain', key: 'summary.rainNow', feel, sky };
+  const rain = upcoming.find((point) => point.precipProbabilityPct >= 50 || WET.includes(point.condition));
+  if (rain) return { priority: 'rain', key: 'summary.rainSoon', feel, sky, time: rain.time };
 
-  if (current.apparentC >= 35) {
-    return { priority: 'heat', text: 'Very hot. Stay in shade and drink water.' };
-  }
-  if (current.uvIndex >= 8) {
-    return { priority: 'heat', text: `${feel} & ${SKY_WORD[current.condition]}. UV is very high—use sunscreen.` };
-  }
-  if (current.apparentC <= 0) {
-    return { priority: 'heat', text: 'Freezing. Wear insulated layers.' };
-  }
+  if (current.apparentC >= 35) return { priority: 'heat', key: 'summary.veryHot' };
+  if (current.uvIndex >= 8) return { priority: 'heat', key: 'summary.uvHigh', feel, sky };
+  if (current.apparentC <= 0) return { priority: 'heat', key: 'summary.freezing' };
 
-  if (current.windKph >= 30) {
-    return { priority: 'wind', text: `${feel} & windy. A wind layer helps.` };
-  }
-
-  const second = current.windKph >= 20 ? 'breezy' : SKY_WORD[current.condition];
-  return { priority: 'pleasant', text: `${feel} & ${second}.` };
+  if (current.windKph >= 30) return { priority: 'wind', key: 'summary.windy', feel };
+  if (current.windKph >= 20) return { priority: 'pleasant', key: 'summary.breezy', feel };
+  return { priority: 'pleasant', key: 'summary.calm', feel, sky };
 }

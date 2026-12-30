@@ -1,11 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { geocodingProvider } from '@/core/api/provider';
 import type { GeoLocation } from '@/core/domain/weather';
 import { radius, sheet, spacing, type } from '@/core/theme/tokens';
+
+import { useResolvedSettings } from '@/features/settings/useFormattedWeather';
 
 import { getCurrentCity } from './currentLocation';
 import { useLocations } from './store';
@@ -31,12 +34,22 @@ function IconButton({ label, glyph, onPress }: { label: string; glyph: string; o
   );
 }
 
+/** The GPS city has no stored text. Its labels follow the active language. */
+function useCityLabels() {
+  const { t } = useTranslation();
+  return (city: GeoLocation) => ({
+    name: city.name || t('cities.myLocation'),
+    detail: city.id === 'gps' ? t('cities.currentLocation') : city.detail,
+  });
+}
+
 function CityRow({ city, onPress, children }: { city: GeoLocation; onPress: () => void; children?: React.ReactNode }) {
+  const { name, detail } = useCityLabels()(city);
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="button" onPress={onPress} style={styles.rowText}>
-        <Text style={[type.body, styles.text]}>{city.name}</Text>
-        {city.detail !== '' && <Text style={[type.label, styles.text]}>{city.detail}</Text>}
+        <Text style={[type.body, styles.text]}>{name}</Text>
+        {detail !== '' && <Text style={[type.label, styles.text]}>{detail}</Text>}
       </Pressable>
       {children}
     </View>
@@ -44,6 +57,9 @@ function CityRow({ city, onPress, children }: { city: GeoLocation; onPress: () =
 }
 
 export function CitySheet() {
+  const { t } = useTranslation();
+  const { language } = useResolvedSettings();
+  const labelsOf = useCityLabels();
   const { cities, add, remove, move, setActive } = useLocations();
   const [text, setText] = useState('');
   const [notice, setNotice] = useState<string | null>(null);
@@ -51,8 +67,8 @@ export function CitySheet() {
   const searching = query.length >= MIN_QUERY_LENGTH;
 
   const search = useQuery({
-    queryKey: ['geocoding', query],
-    queryFn: ({ signal }) => geocodingProvider.search(query, signal),
+    queryKey: ['geocoding', query, language],
+    queryFn: ({ signal }) => geocodingProvider.search(query, language, signal),
     enabled: searching,
   });
 
@@ -61,16 +77,16 @@ export function CitySheet() {
     router.back();
   };
   const addMyLocation = async () => {
-    setNotice('Finding your location…');
+    setNotice(t('cities.finding'));
     try {
       const city = await getCurrentCity();
       if (city) {
         show(city);
       } else {
-        setNotice('Location permission is off. Turn it on in Settings.');
+        setNotice(t('cities.permissionOff'));
       }
     } catch {
-      setNotice('Your location is not available.');
+      setNotice(t('cities.locationUnavailable'));
     }
   };
 
@@ -79,9 +95,9 @@ export function CitySheet() {
       <TextInput
         value={text}
         onChangeText={setText}
-        placeholder="Search for a city"
+        placeholder={t('cities.search')}
         placeholderTextColor="rgba(255,255,255,0.72)"
-        accessibilityLabel="Search for a city"
+        accessibilityLabel={t('cities.search')}
         autoCorrect={false}
         returnKeyType="search"
         style={[type.body, styles.text, styles.search]}
@@ -89,8 +105,8 @@ export function CitySheet() {
 
       {searching ? (
         <>
-          {search.isError && <Text style={[type.label, styles.text]}>Search is not available.</Text>}
-          {search.data?.length === 0 && <Text style={[type.label, styles.text]}>No city found.</Text>}
+          {search.isError && <Text style={[type.label, styles.text]}>{t('cities.searchUnavailable')}</Text>}
+          {search.data?.length === 0 && <Text style={[type.label, styles.text]}>{t('cities.noResult')}</Text>}
           {search.data?.map((city) => (
             <CityRow key={city.id} city={city} onPress={() => show(city)} />
           ))}
@@ -98,10 +114,10 @@ export function CitySheet() {
       ) : (
         <>
           <Pressable accessibilityRole="button" onPress={addMyLocation} style={styles.row}>
-            <Text style={[type.body, styles.text]}>Use my location</Text>
+            <Text style={[type.body, styles.text]}>{t('cities.useMyLocation')}</Text>
           </Pressable>
           {notice && <Text style={[type.label, styles.text]}>{notice}</Text>}
-          {cities.map((city) => (
+          {cities.map((city) => ({ city, name: labelsOf(city).name })).map(({ city, name }) => (
             <CityRow
               key={city.id}
               city={city}
@@ -109,9 +125,9 @@ export function CitySheet() {
                 setActive(city.id);
                 router.back();
               }}>
-              <IconButton label={`Move ${city.name} up`} glyph="↑" onPress={() => move(city.id, -1)} />
-              <IconButton label={`Move ${city.name} down`} glyph="↓" onPress={() => move(city.id, 1)} />
-              <IconButton label={`Delete ${city.name}`} glyph="✕" onPress={() => remove(city.id)} />
+              <IconButton label={t('cities.moveUp', { city: name })} glyph="↑" onPress={() => move(city.id, -1)} />
+              <IconButton label={t('cities.moveDown', { city: name })} glyph="↓" onPress={() => move(city.id, 1)} />
+              <IconButton label={t('cities.delete', { city: name })} glyph="✕" onPress={() => remove(city.id)} />
             </CityRow>
           ))}
         </>

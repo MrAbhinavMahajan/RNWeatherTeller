@@ -1,0 +1,198 @@
+{
+  "common": {
+    "now": "अभी",
+    "today": "आज",
+    "tryAgain": "फिर कोशिश करें",
+    "done": "हो गया"
+  },
+  "status": {
+    "loading": "मौसम लोड हो रहा है…",
+    "unavailable": "मौसम की जानकारी उपलब्ध नहीं है।"
+  },
+  "hero": {
+    "updated": "{{time}} पर अपडेट",
+    "highLow": "अधिकतम {{high}}° · न्यूनतम {{low}}°",
+    "vsYesterday": "कल की तुलना में: {{delta}}",
+    "openCities": "{{city}}। शहरों की सूची खोलें।",
+    "settings": "सेटिंग्स"
+  },
+  "feel": {
+    "freezing": "बहुत ठंडा",
+    "cold": "ठंडा",
+    "cool": "हल्का ठंडा",
+    "mild": "सुहावना",
+    "warm": "गर्म",
+    "hot": "बहुत गर्म"
+  },
+  "sky": {
+    "clear": "साफ़",
+    "partlyCloudy": "आंशिक बादलों वाला",
+    "overcast": "बादलों से ढका",
+    "fog": "कोहरे वाला",
+    "drizzle": "फुहार वाला",
+    "rain": "बारिश वाला",
+    "snow": "बर्फ़ीला",
+    "thunderstorm": "तूफ़ानी"
+  },
+  "summary": {
+    "thunderstormNow": "अभी आंधी-तूफ़ान है। घर के अंदर रहें।",
+    "thunderstormAt": "{{time}} के आसपास आंधी-तूफ़ान। घर के अंदर रहने की योजना बनाएँ।",
+    "dangerousWind": "ख़तरनाक तेज़ हवा। खुली चीज़ें सुरक्षित रखें।",
+    "snowNow": "मौसम {{feel}} और बर्फ़ीला है। गर्म, वाटरप्रूफ़ कपड़े पहनें।",
+    "rainNow": "मौसम {{feel}} और {{sky}} है। छाता साथ रखें।",
+    "rainSoon": "मौसम {{feel}} और {{sky}} है। {{time}} के आसपास बारिश की संभावना है—हल्की जैकेट साथ रखें।",
+    "veryHot": "बहुत ज़्यादा गर्मी। छाया में रहें और पानी पीते रहें।",
+    "uvHigh": "मौसम {{feel}} और {{sky}} है। यूवी बहुत ज़्यादा है—सनस्क्रीन लगाएँ।",
+    "freezing": "जमा देने वाली ठंड। मोटे गर्म कपड़े पहनें।",
+    "windy": "मौसम {{feel}} है और तेज़ हवा चल रही है। हवा रोकने वाली जैकेट काम आएगी।",
+    "breezy": "मौसम {{feel}} है और हल्की हवा चल रही है।",
+    "calm": "मौसम {{feel}} और {{sky}} है।"
+  },
+  "delta": {
+    "same": "कल जैसा ही",
+    "warmer_one": "{{count}}° ज़्यादा गर्म",
+    "warmer_other": "{{count}}° ज़्यादा गर्म",
+    "cooler_one": "{{count}}° ज़्यादा ठंडा",
+    "cooler_other": "{{count}}° ज़्यादा ठंडा",
+    "muchMoreHumid": "नमी बहुत ज़्यादा",
+    "moreHumid": "नमी ज़्यादा",
+    "lessHumid": "नमी कम",
+    "muchLessHumid": "नमी बहुत कम",
+    "withHumidity": "{{temperature}}, {{humidity}}"
+  },
+  "rain": {
+    "title": "अगला घंटा",
+    "none": "अगले एक घंटे में बारिश नहीं होगी।",
+    "allHour": "अगले एक घंटे तक बारिश होगी।",
+    "startsIn_one": "{{count}} मिनट में बारिश शुरू होगी।",
+    "startsIn_other": "{{count}} मिनट में बारिश शुरू होगी।",
+    "stopsIn_one": "{{count}} मिनट में बारिश रुकेगी।",
+    "stopsIn_other": "{{count}} मिनट में बारिश रुकेगी।"
+  },
+  "aqi": {
+    "title": {
+      "us_epa": "अमेरिकी AQI",
+      "eu_eaqi": "यूरोपीय AQI",
+      "in_naqi": "भारतीय AQI"
+    },
+    "pm25": "PM2.5 {{value}} µg/m³",
+    "band": {
+      "good": "अच्छी",
+      "fair": "ठीक",
+      "satisfactory": "संतोषजनक",
+      "moderate": "मध्यम",
+      "sensitive": "संवेदनशील लोगों के लिए हानिकारक",
+      "unhealthy": "हानिकारक",
+      "veryUnhealthy": "बहुत हानिकारक",
+      "hazardous": "ख़तरनाक",
+      "poor": "ख़राब",
+      "veryPoor": "बहुत ख़राब",
+      "extremelyPoor": "अत्यंत ख़राब",
+      "severe": "गंभीर"
+    }
+  },
+  "uv": {
+    "title": "यूवी सूचकांक",
+    "low": "कम",
+    "moderate": "मध्यम",
+    "high": "ज़्यादा",
+    "veryHigh": "बहुत ज़्यादा",
+    "extreme": "अत्यधिक"
+  },
+  "sun": {
+    "title": "सूर्य",
+    "rise": "सूर्योदय {{time}}",
+    "set": "सूर्यास्त {{time}}",
+    "goldenNow": "अभी गोल्डन आवर है",
+    "goldenInMinutes_one": "{{count}} मिनट में गोल्डन आवर",
+    "goldenInMinutes_other": "{{count}} मिनट में गोल्डन आवर",
+    "goldenInHours_one": "लगभग {{count}} घंटे में गोल्डन आवर",
+    "goldenInHours_other": "लगभग {{count}} घंटे में गोल्डन आवर"
+  },
+  "wind": {
+    "title": "हवा",
+    "from": "{{unit}}, {{direction}} से",
+    "unit": {
+      "kmh": "किमी/घं",
+      "mph": "मील/घं",
+      "ms": "मी/से",
+      "kn": "नॉट"
+    },
+    "direction": {
+      "N": "उत्तर",
+      "NE": "उत्तर-पूर्व",
+      "E": "पूर्व",
+      "SE": "दक्षिण-पूर्व",
+      "S": "दक्षिण",
+      "SW": "दक्षिण-पश्चिम",
+      "W": "पश्चिम",
+      "NW": "उत्तर-पश्चिम"
+    }
+  },
+  "week": {
+    "title": "7 दिन"
+  },
+  "scrubber": {
+    "label": "24 घंटे का पूर्वानुमान। किसी घंटे को देखने के लिए खींचें।"
+  },
+  "cities": {
+    "search": "शहर खोजें",
+    "useMyLocation": "मेरी लोकेशन इस्तेमाल करें",
+    "finding": "आपकी लोकेशन खोजी जा रही है…",
+    "permissionOff": "लोकेशन की अनुमति बंद है। इसे सेटिंग्स में चालू करें।",
+    "locationUnavailable": "आपकी लोकेशन उपलब्ध नहीं है।",
+    "searchUnavailable": "खोज उपलब्ध नहीं है।",
+    "noResult": "कोई शहर नहीं मिला।",
+    "moveUp": "{{city}} को ऊपर ले जाएँ",
+    "moveDown": "{{city}} को नीचे ले जाएँ",
+    "delete": "{{city}} हटाएँ",
+    "currentLocation": "मौजूदा लोकेशन",
+    "myLocation": "मेरी लोकेशन"
+  },
+  "settings": {
+    "language": "भाषा",
+    "systemLanguage": "सिस्टम की भाषा",
+    "units": "इकाइयाँ",
+    "temperature": "तापमान",
+    "auto": "ऑटो",
+    "windSpeed": "हवा की गति",
+    "timeFormat": "समय",
+    "system": "सिस्टम",
+    "h12": "12 घंटे",
+    "h24": "24 घंटे",
+    "airQuality": "वायु गुणवत्ता",
+    "aqiStandard": "AQI मानक",
+    "aqi": {
+      "auto": "ऑटो (क्षेत्र के अनुसार)",
+      "us_epa": "अमेरिकी EPA",
+      "in_naqi": "भारतीय NAQI",
+      "eu_eaqi": "यूरोपीय EAQI"
+    },
+    "aqiHint": "भारतीय मान केवल PM2.5 और PM10 से निकाला गया अनुमान है।",
+    "personal": "व्यक्तिगत",
+    "lens": "लाइफ़स्टाइल लेंस",
+    "lensOption": {
+      "general": "सामान्य",
+      "runner": "धावक",
+      "commuter": "यात्री",
+      "photographer": "फ़ोटो"
+    },
+    "lensHint": "आपकी गतिविधि के कार्ड सबसे ऊपर दिखाता है।",
+    "haptics": "हैप्टिक्स",
+    "on": "चालू",
+    "off": "बंद",
+    "data": "डेटा",
+    "clearCache": "पूर्वानुमान का कैश साफ़ करें",
+    "cacheCleared": "पूर्वानुमान का कैश साफ़ हो गया",
+    "locationPermission": "लोकेशन की अनुमति",
+    "permission": {
+      "granted": "अनुमति है",
+      "denied": "अनुमति नहीं है",
+      "undetermined": "पूछा नहीं गया"
+    },
+    "reloadTitle": "लेखन की दिशा बदलेगी",
+    "reloadNow": "लेआउट की दिशा बदलने के लिए Aether अभी रीलोड होगा।",
+    "reloadManual": "लेआउट की दिशा बदलने के लिए Aether को बंद करके दोबारा खोलें।",
+    "reload": "रीलोड करें"
+  }
+}

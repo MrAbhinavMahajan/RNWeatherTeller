@@ -36,6 +36,12 @@
         {
           "locationWhenInUseAccessPermission": "Aether uses your location to show the weather where you are."
         }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportsRTL": true
+        }
       ]
     ],
     "experiments": {

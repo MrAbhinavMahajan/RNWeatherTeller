@@ -4,7 +4,8 @@ import type { WeatherSnapshot } from '@/core/domain/weather';
 import { rankBentoCards } from '@/core/engines/bentoRanking';
 import type { Polarity } from '@/core/theme/atmosphere';
 import { spacing } from '@/core/theme/tokens';
-import { usePreferences } from '@/features/settings/store';
+import { useSettingsStore } from '@/features/settings/store';
+import { useResolvedSettings } from '@/features/settings/useFormattedWeather';
 import { GlassCard } from '@/shared/GlassCard';
 
 import { BENTO_CARDS } from './cards';
@@ -16,15 +17,16 @@ interface BentoGridProps {
 }
 
 export function BentoGrid({ snapshot, polarity, ink }: BentoGridProps) {
-  const preferences = usePreferences();
+  const lens = useSettingsStore((state) => state.lifestyleLens);
+  const { aqiStandard } = useResolvedSettings();
 
   return (
     <View style={styles.grid}>
-      {rankBentoCards(snapshot, preferences.lens, preferences.aqiScale).map((id) => {
+      {rankBentoCards(snapshot, lens, aqiStandard).map((id) => {
         const { Card, wide } = BENTO_CARDS[id];
         return (
           <GlassCard key={id} polarity={polarity} style={[styles.card, wide ? styles.wide : styles.half]}>
-            <Card snapshot={snapshot} ink={ink} preferences={preferences} />
+            <Card snapshot={snapshot} ink={ink} />
           </GlassCard>
         );
       })}

@@ -9,7 +9,10 @@ function coarse(degrees: number): number {
   return Number(degrees.toFixed(COORDINATE_DECIMALS));
 }
 
-/** Returns null when the user does not give location permission. */
+/**
+ * Returns null when the user does not give location permission.
+ * `name` is empty when the device has no place name. The UI then shows a translated label.
+ */
 export async function getCurrentCity(): Promise<GeoLocation | null> {
   const { granted } = await Location.requestForegroundPermissionsAsync();
   if (!granted) return null;
@@ -18,8 +21,8 @@ export async function getCurrentCity(): Promise<GeoLocation | null> {
   const [place] = await Location.reverseGeocodeAsync(coords);
   return {
     id: 'gps',
-    name: place?.city ?? place?.district ?? place?.region ?? 'My location',
-    detail: 'Current location',
+    name: place?.city ?? place?.district ?? place?.region ?? '',
+    detail: '',
     latitude: coarse(coords.latitude),
     longitude: coarse(coords.longitude),
   };

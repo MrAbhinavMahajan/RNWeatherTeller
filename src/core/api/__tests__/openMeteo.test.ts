@@ -46,7 +46,7 @@ describe('Open-Meteo adapter', () => {
     const airQuality = toAirQuality(openMeteoAirQualitySchema.parse({ current: air }));
     const snapshot = toSnapshot(openMeteoForecastSchema.parse(response), airQuality);
 
-    expect(snapshot.utcOffsetSeconds).toBe(7200);
+    expect(snapshot.timeZone).toBe('Europe/Zurich');
     expect(snapshot.current).toEqual({
       time: 1_781_524_800_000,
       temperatureC: 18.4,
@@ -78,8 +78,8 @@ describe('Open-Meteo adapter', () => {
   });
 
   it('rejects a response with a missing or mistyped field', () => {
-    const { utc_offset_seconds: _omitted, ...withoutOffset } = response;
-    expect(() => openMeteoForecastSchema.parse(withoutOffset)).toThrow();
+    const { timezone: _omitted, ...withoutZone } = response;
+    expect(() => openMeteoForecastSchema.parse(withoutZone)).toThrow();
     expect(() =>
       openMeteoForecastSchema.parse({ ...response, current: { ...response.current, temperature_2m: '18' } }),
     ).toThrow();

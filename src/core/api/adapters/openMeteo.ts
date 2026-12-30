@@ -35,7 +35,7 @@ export function toAirQuality(dto: OpenMeteoAirQuality): AirQuality | null {
 export function toSnapshot(dto: OpenMeteoForecast, airQuality: AirQuality | null): WeatherSnapshot {
   const { current, hourly, daily, minutely_15: minutely } = dto;
   return {
-    utcOffsetSeconds: dto.utc_offset_seconds,
+    timeZone: dto.timezone,
     current: {
       time: current.time * 1000,
       temperatureC: current.temperature_2m,

@@ -17,8 +17,8 @@ export function toLocations(dto: OpenMeteoGeocoding): GeoLocation[] {
 }
 
 export const openMeteoGeocodingProvider: GeocodingProvider = {
-  async search(query, signal) {
-    const json = await getJson(ENDPOINT, { name: query, count: '8' }, signal);
+  async search(query, language, signal) {
+    const json = await getJson(ENDPOINT, { name: query, count: '8', language }, signal);
     return toLocations(openMeteoGeocodingSchema.parse(json));
   },
 };

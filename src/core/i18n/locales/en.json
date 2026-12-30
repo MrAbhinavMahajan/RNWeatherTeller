@@ -1,0 +1,198 @@
+{
+  "common": {
+    "now": "Now",
+    "today": "Today",
+    "tryAgain": "Try again",
+    "done": "Done"
+  },
+  "status": {
+    "loading": "Loading weather…",
+    "unavailable": "Weather is not available."
+  },
+  "hero": {
+    "updated": "Updated {{time}}",
+    "highLow": "H {{high}}° · L {{low}}°",
+    "vsYesterday": "vs. yesterday: {{delta}}",
+    "openCities": "{{city}}. Open the city list.",
+    "settings": "Settings"
+  },
+  "feel": {
+    "freezing": "Freezing",
+    "cold": "Cold",
+    "cool": "Cool",
+    "mild": "Mild",
+    "warm": "Warm",
+    "hot": "Hot"
+  },
+  "sky": {
+    "clear": "clear",
+    "partlyCloudy": "partly cloudy",
+    "overcast": "overcast",
+    "fog": "foggy",
+    "drizzle": "drizzly",
+    "rain": "rainy",
+    "snow": "snowy",
+    "thunderstorm": "stormy"
+  },
+  "summary": {
+    "thunderstormNow": "Thunderstorm now. Stay indoors.",
+    "thunderstormAt": "Thunderstorm around {{time}}. Plan to be indoors.",
+    "dangerousWind": "Dangerous wind. Secure loose items.",
+    "snowNow": "{{feel}} & snowy. Wear warm, waterproof layers.",
+    "rainNow": "{{feel}} & {{sky}}. Take an umbrella.",
+    "rainSoon": "{{feel}} & {{sky}}. Rain likely around {{time}}—grab a light shell.",
+    "veryHot": "Very hot. Stay in shade and drink water.",
+    "uvHigh": "{{feel}} & {{sky}}. UV is very high—use sunscreen.",
+    "freezing": "Freezing. Wear insulated layers.",
+    "windy": "{{feel}} & windy. A wind layer helps.",
+    "breezy": "{{feel}} & breezy.",
+    "calm": "{{feel}} & {{sky}}."
+  },
+  "delta": {
+    "same": "Same as yesterday",
+    "warmer_one": "{{count}}° warmer",
+    "warmer_other": "{{count}}° warmer",
+    "cooler_one": "{{count}}° cooler",
+    "cooler_other": "{{count}}° cooler",
+    "muchMoreHumid": "much more humid",
+    "moreHumid": "more humid",
+    "lessHumid": "less humid",
+    "muchLessHumid": "much less humid",
+    "withHumidity": "{{temperature}}, {{humidity}}"
+  },
+  "rain": {
+    "title": "Next hour",
+    "none": "No rain in the next hour.",
+    "allHour": "Rain for the next hour.",
+    "startsIn_one": "Rain starts in {{count}} minute.",
+    "startsIn_other": "Rain starts in {{count}} minutes.",
+    "stopsIn_one": "Rain stops in {{count}} minute.",
+    "stopsIn_other": "Rain stops in {{count}} minutes."
+  },
+  "aqi": {
+    "title": {
+      "us_epa": "US AQI",
+      "eu_eaqi": "EU AQI",
+      "in_naqi": "India AQI"
+    },
+    "pm25": "PM2.5 {{value}} µg/m³",
+    "band": {
+      "good": "Good",
+      "fair": "Fair",
+      "satisfactory": "Satisfactory",
+      "moderate": "Moderate",
+      "sensitive": "Unhealthy for sensitive groups",
+      "unhealthy": "Unhealthy",
+      "veryUnhealthy": "Very unhealthy",
+      "hazardous": "Hazardous",
+      "poor": "Poor",
+      "veryPoor": "Very poor",
+      "extremelyPoor": "Extremely poor",
+      "severe": "Severe"
+    }
+  },
+  "uv": {
+    "title": "UV index",
+    "low": "Low",
+    "moderate": "Moderate",
+    "high": "High",
+    "veryHigh": "Very high",
+    "extreme": "Extreme"
+  },
+  "sun": {
+    "title": "Sun",
+    "rise": "Rise {{time}}",
+    "set": "Set {{time}}",
+    "goldenNow": "Golden hour now",
+    "goldenInMinutes_one": "Golden hour in {{count}} minute",
+    "goldenInMinutes_other": "Golden hour in {{count}} minutes",
+    "goldenInHours_one": "Golden hour in about {{count}} hour",
+    "goldenInHours_other": "Golden hour in about {{count}} hours"
+  },
+  "wind": {
+    "title": "Wind",
+    "from": "{{unit}} from {{direction}}",
+    "unit": {
+      "kmh": "km/h",
+      "mph": "mph",
+      "ms": "m/s",
+      "kn": "kn"
+    },
+    "direction": {
+      "N": "N",
+      "NE": "NE",
+      "E": "E",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SW",
+      "W": "W",
+      "NW": "NW"
+    }
+  },
+  "week": {
+    "title": "7 days"
+  },
+  "scrubber": {
+    "label": "24-hour forecast. Drag to preview an hour."
+  },
+  "cities": {
+    "search": "Search for a city",
+    "useMyLocation": "Use my location",
+    "finding": "Finding your location…",
+    "permissionOff": "Location permission is off. Turn it on in Settings.",
+    "locationUnavailable": "Your location is not available.",
+    "searchUnavailable": "Search is not available.",
+    "noResult": "No city found.",
+    "moveUp": "Move {{city}} up",
+    "moveDown": "Move {{city}} down",
+    "delete": "Delete {{city}}",
+    "currentLocation": "Current location",
+    "myLocation": "My location"
+  },
+  "settings": {
+    "language": "Language",
+    "systemLanguage": "System language",
+    "units": "Units",
+    "temperature": "Temperature",
+    "auto": "Auto",
+    "windSpeed": "Wind speed",
+    "timeFormat": "Time",
+    "system": "System",
+    "h12": "12-hour",
+    "h24": "24-hour",
+    "airQuality": "Air quality",
+    "aqiStandard": "AQI standard",
+    "aqi": {
+      "auto": "Auto (by region)",
+      "us_epa": "US EPA",
+      "in_naqi": "India NAQI",
+      "eu_eaqi": "EU EAQI"
+    },
+    "aqiHint": "The India value is an estimate from PM2.5 and PM10 only.",
+    "personal": "Personal",
+    "lens": "Lifestyle lens",
+    "lensOption": {
+      "general": "General",
+      "runner": "Runner",
+      "commuter": "Commuter",
+      "photographer": "Photo"
+    },
+    "lensHint": "Moves the cards for your activity to the top.",
+    "haptics": "Haptics",
+    "on": "On",
+    "off": "Off",
+    "data": "Data",
+    "clearCache": "Clear forecast cache",
+    "cacheCleared": "Forecast cache cleared",
+    "locationPermission": "Location permission",
+    "permission": {
+      "granted": "Allowed",
+      "denied": "Not allowed",
+      "undetermined": "Not asked"
+    },
+    "reloadTitle": "Text direction changes",
+    "reloadNow": "Aether reloads now to change the layout direction.",
+    "reloadManual": "Close Aether and open it again to change the layout direction.",
+    "reload": "Reload"
+  }
+}

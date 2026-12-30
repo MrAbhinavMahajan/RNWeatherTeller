@@ -1,1 +1,1 @@
-export { SettingsSheet as default } from '@/features/settings/SettingsSheet';
+export { SettingsScreen as default } from '@/features/settings/SettingsScreen';

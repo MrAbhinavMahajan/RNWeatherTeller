@@ -64,7 +64,8 @@ export interface AirQuality {
 }
 
 export interface WeatherSnapshot {
-  utcOffsetSeconds: number;
+  /** IANA zone of the location, for example `Europe/Zurich`. */
+  timeZone: string;
   current: CurrentWeather;
   /** Starts at 00:00 yesterday, city-local. */
   hourly: HourlyPoint[];

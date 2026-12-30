@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue } from 'react-native-reanimated';
@@ -21,24 +22,26 @@ const openCities = () => router.push('/cities');
 const openSettings = () => router.push('/settings');
 
 export function WeatherScreen({ location }: { location: GeoLocation }) {
+  const { t } = useTranslation();
   const { data: snapshot, isError, refetch } = useWeather(location);
+  const cityName = location.name || t('cities.myLocation');
 
   if (snapshot) {
-    return <LiveWeather cityName={location.name} snapshot={snapshot} />;
+    return <LiveWeather cityName={cityName} snapshot={snapshot} />;
   }
   return (
     <View style={styles.placeholder}>
       <StatusBar style="light" />
       <Text style={[type.body, styles.placeholderText]}>
-        {isError ? 'Weather is not available.' : 'Loading weather…'}
+        {isError ? t('status.unavailable') : t('status.loading')}
       </Text>
       {isError && (
         <Pressable accessibilityRole="button" onPress={() => refetch()} hitSlop={spacing.sm}>
-          <Text style={[type.label, styles.placeholderText]}>Try again</Text>
+          <Text style={[type.label, styles.placeholderText]}>{t('common.tryAgain')}</Text>
         </Pressable>
       )}
       <Pressable accessibilityRole="button" onPress={openCities} hitSlop={spacing.sm}>
-        <Text style={[type.label, styles.placeholderText]}>{location.name} ▾</Text>
+        <Text style={[type.label, styles.placeholderText]}>{cityName} ▾</Text>
       </Pressable>
     </View>
   );
@@ -82,7 +85,7 @@ function LiveWeather({ cityName, snapshot }: { cityName: string; snapshot: Weath
           />
           <TimeScrubber
             timeline={timeline}
-            utcOffsetSeconds={snapshot.utcOffsetSeconds}
+            timeZone={snapshot.timeZone}
             scrub={scrub}
             textColor={textColor}
           />
