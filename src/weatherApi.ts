@@ -1,25 +1,36 @@
 import {OPEN_WEATHER_API_KEY} from './config';
 
-const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+const API_URL = 'https://api.openweathermap.org';
 const SECONDS_PER_DAY = 86400;
+const MAX_CITY_RESULTS = 5;
+const REQUEST_TIMEOUT_MS = 10000;
 
 export type Coordinates = {latitude: number; longitude: number};
 
-export type Reading = {
+/** `name` is absent for the device location. */
+export type Place = Coordinates & {name?: string};
+
+export type City = Coordinates & {name: string; region: string};
+
+export type DailyForecast = {
   unixSeconds: number;
-  celsius: number;
-  pressureHpa: number;
-  humidityPercent: number;
+  minCelsius: number;
+  maxCelsius: number;
   condition: string;
   icon: string;
 };
 
 export type Weather = {
-  current: Reading;
+  placeName: string;
+  celsius: number;
+  pressureHpa: number;
+  humidityPercent: number;
+  condition: string;
+  icon: string;
   sunriseUnixSeconds: number;
   sunsetUnixSeconds: number;
   utcOffsetSeconds: number;
-  daily: Reading[];
+  daily: DailyForecast[];
 };
 
 type ApiReading = {
@@ -29,71 +40,121 @@ type ApiReading = {
 };
 
 type ApiCurrent = ApiReading & {
+  name: string;
   sys: {sunrise: number; sunset: number};
   timezone: number;
 };
 
 type ApiForecast = {list: ApiReading[]};
 
-const toReading = ({dt, main, weather}: ApiReading): Reading => ({
-  unixSeconds: dt,
-  celsius: main.temp,
-  pressureHpa: main.pressure,
-  humidityPercent: main.humidity,
-  condition: weather[0].main,
-  icon: weather[0].icon,
-});
+type ApiCity = {
+  name: string;
+  lat: number;
+  lon: number;
+  country: string;
+  state?: string;
+};
 
-/** Keeps one reading for each local day: the reading nearest to local noon. */
-export function toDailyReadings(
+/**
+ * Gives one forecast for each local day: the temperature range of the day,
+ * with the condition of the reading nearest to local noon.
+ */
+export function toDailyForecasts(
   readings: ApiReading[],
   utcOffsetSeconds: number,
-): Reading[] {
+): DailyForecast[] {
   const secondsFromNoon = ({dt}: ApiReading) =>
     Math.abs(((dt + utcOffsetSeconds) % SECONDS_PER_DAY) - SECONDS_PER_DAY / 2);
 
-  const nearestNoonByDay = new Map<number, ApiReading>();
+  const days = new Map<number, {noon: ApiReading; min: number; max: number}>();
   for (const reading of readings) {
-    const day = Math.floor((reading.dt + utcOffsetSeconds) / SECONDS_PER_DAY);
-    const nearest = nearestNoonByDay.get(day);
-    if (!nearest || secondsFromNoon(reading) < secondsFromNoon(nearest)) {
-      nearestNoonByDay.set(day, reading);
+    const {temp} = reading.main;
+    const key = Math.floor((reading.dt + utcOffsetSeconds) / SECONDS_PER_DAY);
+    const day = days.get(key);
+    if (!day) {
+      days.set(key, {noon: reading, min: temp, max: temp});
+      continue;
+    }
+    day.min = Math.min(day.min, temp);
+    day.max = Math.max(day.max, temp);
+    if (secondsFromNoon(reading) < secondsFromNoon(day.noon)) {
+      day.noon = reading;
     }
   }
-  return Array.from(nearestNoonByDay.values(), toReading);
+
+  return Array.from(days.values(), ({noon, min, max}) => ({
+    unixSeconds: noon.dt,
+    minCelsius: min,
+    maxCelsius: max,
+    condition: noon.weather[0].main,
+    icon: noon.weather[0].icon,
+  }));
 }
 
+/** Rejects when the caller aborts or when the request exceeds the timeout. */
 async function getJson<T>(
-  endpoint: 'weather' | 'forecast',
-  {latitude, longitude}: Coordinates,
+  path: string,
+  query: string,
   signal: AbortSignal,
 ): Promise<T> {
-  const response = await fetch(
-    `${BASE_URL}/${endpoint}?lat=${latitude}&lon=${longitude}&units=metric&appid=${OPEN_WEATHER_API_KEY}`,
-    {signal},
-  );
-  if (!response.ok) {
-    throw new Error(
-      `OpenWeather ${endpoint} request failed (HTTP ${response.status})`,
+  const controller = new AbortController();
+  const abort = () => controller.abort();
+  signal.addEventListener('abort', abort);
+  const timer = setTimeout(abort, REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(
+      `${API_URL}/${path}?${query}&appid=${OPEN_WEATHER_API_KEY}`,
+      {signal: controller.signal},
     );
+    if (!response.ok) {
+      throw new Error(`OpenWeather ${path} failed (HTTP ${response.status})`);
+    }
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+    signal.removeEventListener('abort', abort);
   }
-  return response.json();
 }
 
 export async function fetchWeather(
-  coordinates: Coordinates,
+  {latitude, longitude, name}: Place,
   signal: AbortSignal,
 ): Promise<Weather> {
+  const query = `lat=${latitude}&lon=${longitude}&units=metric`;
   const [current, forecast] = await Promise.all([
-    getJson<ApiCurrent>('weather', coordinates, signal),
-    getJson<ApiForecast>('forecast', coordinates, signal),
+    getJson<ApiCurrent>('data/2.5/weather', query, signal),
+    getJson<ApiForecast>('data/2.5/forecast', query, signal),
   ]);
 
   return {
-    current: toReading(current),
+    placeName: name ?? current.name,
+    celsius: current.main.temp,
+    pressureHpa: current.main.pressure,
+    humidityPercent: current.main.humidity,
+    condition: current.weather[0].main,
+    icon: current.weather[0].icon,
     sunriseUnixSeconds: current.sys.sunrise,
     sunsetUnixSeconds: current.sys.sunset,
     utcOffsetSeconds: current.timezone,
-    daily: toDailyReadings(forecast.list, current.timezone),
+    daily: toDailyForecasts(forecast.list, current.timezone),
   };
+}
+
+export async function searchCities(
+  text: string,
+  signal: AbortSignal,
+): Promise<City[]> {
+  const cities = await getJson<ApiCity[]>(
+    'geo/1.0/direct',
+    `q=${encodeURIComponent(text)}&limit=${MAX_CITY_RESULTS}`,
+    signal,
+  );
+
+  return cities.map(({name, lat, lon, state, country}) => ({
+    name,
+    region: [state, country].filter(Boolean).join(', '),
+    latitude: lat,
+    longitude: lon,
+  }));
 }

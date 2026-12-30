@@ -5,13 +5,12 @@ import {StyleSheet, Text} from 'react-native';
 import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import HomeScreen from './screens/HomeScreen';
 import SearchScreen from './screens/SearchScreen';
-import SplashScreen from './screens/SplashScreen';
 import {APP_THEME_COLOR, COLORS} from './theme';
-import type {Coordinates} from './weatherApi';
+import type {City} from './weatherApi';
 
 export type RootStackParamList = {
-  Splash: undefined;
-  Home: Coordinates | undefined;
+  /** No city: Home shows the weather at the device location. */
+  Home: {city?: City} | undefined;
   Search: undefined;
 };
 
@@ -31,7 +30,7 @@ class ErrorBoundary extends Component<PropsWithChildren, {hasError: boolean}> {
   render() {
     return this.state.hasError ? (
       <Text style={styles.fallback}>
-        Something went wrong, please try again
+        Something went wrong. Close the app and open it again.
       </Text>
     ) : (
       this.props.children
@@ -45,14 +44,12 @@ const App = () => (
       <ErrorBoundary>
         <NavigationContainer>
           <Stack.Navigator
-            initialRouteName="Splash"
             screenOptions={{
               gestureEnabled: false,
               animation: 'fade_from_bottom',
               orientation: 'portrait',
               headerShown: false,
             }}>
-            <Stack.Screen name="Splash" component={SplashScreen} />
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="Search" component={SearchScreen} />
           </Stack.Navigator>
@@ -71,5 +68,7 @@ const styles = StyleSheet.create({
   },
   fallback: {
     color: COLORS.white,
+    textAlign: 'center',
+    padding: 15,
   },
 });

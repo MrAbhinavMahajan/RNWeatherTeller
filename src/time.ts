@@ -29,43 +29,39 @@ const MS_PER_MINUTE = 60000;
 
 const pad = (value: number) => String(value).padStart(2, '0');
 
-const formatTime = (hours: number, minutes: number) =>
-  `${pad(hours % 12 || 12)}:${pad(minutes)} ${hours < 12 ? 'am' : 'pm'}`;
-
 /** The UTC getters of the result give the wall-clock time at the UTC offset. */
 const atUtcOffset = (unixSeconds: number, utcOffsetSeconds: number) =>
   new Date((unixSeconds + utcOffsetSeconds) * 1000);
 
-/** Device-local time, for example "03:05 pm". */
-export const formatDeviceTime = (date: Date) =>
-  formatTime(date.getHours(), date.getMinutes());
-
-/** Device-local date, for example "Sunday, 30 Dec". */
-export const formatDeviceDate = (date: Date) =>
-  `${WEEKDAYS[date.getDay()]}, ${date.getDate()} ${MONTHS[date.getMonth()]}`;
-
-export const formatTimeAtUtcOffset = (
-  unixSeconds: number,
-  utcOffsetSeconds: number,
-) => {
+/** Example: "03:05 pm". */
+export function formatTime(unixSeconds: number, utcOffsetSeconds: number) {
   const date = atUtcOffset(unixSeconds, utcOffsetSeconds);
-  return formatTime(date.getUTCHours(), date.getUTCMinutes());
-};
+  const hours = date.getUTCHours();
+  return `${pad(hours % 12 || 12)}:${pad(date.getUTCMinutes())} ${
+    hours < 12 ? 'am' : 'pm'
+  }`;
+}
 
-export const weekdayAtUtcOffset = (
-  unixSeconds: number,
-  utcOffsetSeconds: number,
-) => WEEKDAYS[atUtcOffset(unixSeconds, utcOffsetSeconds).getUTCDay()];
+/** Example: "Sunday, 30 Dec". */
+export function formatDate(unixSeconds: number, utcOffsetSeconds: number) {
+  const date = atUtcOffset(unixSeconds, utcOffsetSeconds);
+  return `${WEEKDAYS[date.getUTCDay()]}, ${date.getUTCDate()} ${
+    MONTHS[date.getUTCMonth()]
+  }`;
+}
 
-/** Returns the current time and renders again at the start of each minute. */
-export function useCurrentMinute(): Date {
-  const [now, setNow] = useState(() => new Date());
+export const weekday = (unixSeconds: number, utcOffsetSeconds: number) =>
+  WEEKDAYS[atUtcOffset(unixSeconds, utcOffsetSeconds).getUTCDay()];
+
+/** Returns the current Unix time and renders again at the start of each minute. */
+export function useCurrentMinute(): number {
+  const [nowMs, setNowMs] = useState(Date.now);
 
   useEffect(() => {
-    const msToNextMinute = MS_PER_MINUTE - (now.getTime() % MS_PER_MINUTE);
-    const timer = setTimeout(() => setNow(new Date()), msToNextMinute);
+    const msToNextMinute = MS_PER_MINUTE - (nowMs % MS_PER_MINUTE);
+    const timer = setTimeout(() => setNowMs(Date.now()), msToNextMinute);
     return () => clearTimeout(timer);
-  }, [now]);
+  }, [nowMs]);
 
-  return now;
+  return Math.floor(nowMs / 1000);
 }

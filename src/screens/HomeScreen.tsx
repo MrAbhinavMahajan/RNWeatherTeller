@@ -2,8 +2,7 @@ import type {NativeStackScreenProps} from '@react-navigation/native-stack';
 import React from 'react';
 import {
   ActivityIndicator,
-  Image,
-  ImageBackground,
+  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -12,64 +11,121 @@ import {
 import {moderateScale} from 'react-native-size-matters';
 import type {RootStackParamList} from '../App';
 import {WeatherReport} from '../components/WeatherReport';
-import {APP_THEME_COLOR, BACKGROUND_IMAGE, COLORS} from '../theme';
+import {APP_THEME_COLOR, COLORS} from '../theme';
+import {useAnnouncement} from '../useAnnouncement';
 import {useDeviceLocation} from '../useDeviceLocation';
 import {useWeather} from '../useWeather';
 
-const MENU_BARS = require('../assets/MenuBars.png');
-
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
-const Notice = ({text}: {text: string}) => (
-  <View style={styles.centered}>
-    <Text style={styles.notice}>{text}</Text>
-  </View>
+type Action = {label: string; onPress: () => void};
+
+const Button = ({label, onPress}: Action) => (
+  <TouchableOpacity
+    accessibilityRole="button"
+    style={styles.button}
+    onPress={onPress}>
+    <Text style={styles.buttonLabel}>{label}</Text>
+  </TouchableOpacity>
 );
 
-const Header = ({onSelectCity}: {onSelectCity: () => void}) => (
-  <View style={styles.header}>
-    <View style={styles.headerTitle}>
-      <View style={styles.menuBars}>
-        <Image source={MENU_BARS} />
-      </View>
-      <Text style={styles.headerLabel}>Weather</Text>
+type EmptyStateProps = {
+  title: string;
+  message: string;
+  primary: Action;
+  secondary?: Action;
+};
+
+const EmptyState = ({title, message, primary, secondary}: EmptyStateProps) => {
+  useAnnouncement(`${title}. ${message}`);
+
+  return (
+    <View style={styles.emptyState}>
+      <Text accessibilityRole="header" style={styles.emptyTitle}>
+        {title}
+      </Text>
+      <Text style={styles.emptyMessage}>{message}</Text>
+      <Button {...primary} />
+      {secondary && (
+        <Text
+          accessibilityRole="button"
+          style={styles.secondaryAction}
+          onPress={secondary.onPress}>
+          {secondary.label}
+        </Text>
+      )}
     </View>
-
-    <TouchableOpacity style={styles.selectCity} onPress={onSelectCity}>
-      <Text style={styles.selectCityLabel}>Select City</Text>
-    </TouchableOpacity>
-  </View>
-);
+  );
+};
 
 const HomeScreen = ({navigation, route}: Props) => {
-  const selectedCity = route.params;
-  const device = useDeviceLocation(!selectedCity);
-  const {weather, error = device.error} = useWeather(
-    selectedCity ?? device.coordinates,
+  const city = route.params?.city;
+  const device = useDeviceLocation(!city);
+  const {weather, failed, loading, reload} = useWeather(
+    city ?? device.coordinates,
   );
 
-  if (device.permission === 'checking') {
-    return <Notice text="Loading..." />;
-  }
-  if (device.permission !== 'granted') {
-    return (
-      <Notice text="Permissions not granted, please go to settings and enable it" />
-    );
-  }
+  const search: Action = {
+    label: 'Search for a city',
+    onPress: () => navigation.navigate('Search'),
+  };
 
-  let body = <ActivityIndicator size="large" color={COLORS.info200} />;
+  let body = (
+    <ActivityIndicator
+      accessibilityLabel="Loading the weather"
+      size="large"
+      color={COLORS.info200}
+    />
+  );
   if (weather) {
-    body = <WeatherReport weather={weather} />;
-  } else if (error) {
-    body = <Notice text={error} />;
+    body = (
+      <WeatherReport
+        weather={weather}
+        refreshing={loading}
+        refreshFailed={failed}
+        onRefresh={reload}
+      />
+    );
+  } else if (failed) {
+    body = (
+      <EmptyState
+        title="Couldn't load the weather"
+        message="Check your internet connection."
+        primary={{label: 'Try again', onPress: reload}}
+      />
+    );
+  } else if (!city && device.permission === 'denied') {
+    body = (
+      <EmptyState
+        title="Location is off"
+        message="Search for a city, or allow location access in Settings."
+        primary={search}
+        secondary={{label: 'Open Settings', onPress: Linking.openSettings}}
+      />
+    );
+  } else if (!city && device.failed) {
+    body = (
+      <EmptyState
+        title="Couldn't find your location"
+        message="Move to a place with a clear view of the sky, or search for a city."
+        primary={{label: 'Try again', onPress: device.retry}}
+        secondary={search}
+      />
+    );
   }
 
   return (
     <View style={styles.screen}>
-      <Header onSelectCity={() => navigation.navigate('Search')} />
-      <ImageBackground source={BACKGROUND_IMAGE} style={styles.centered}>
-        {body}
-      </ImageBackground>
+      <View style={styles.header}>
+        <Text
+          accessibilityRole="header"
+          style={styles.headerLabel}
+          numberOfLines={1}>
+          {weather?.placeName ?? 'Weather'}
+        </Text>
+        <Button label="Change city" onPress={search.onPress} />
+      </View>
+      <View style={styles.body}>{body}</View>
     </View>
   );
 };
@@ -80,52 +136,60 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
   },
-  centered: {
+  body: {
     flex: 1,
     justifyContent: 'center',
     backgroundColor: APP_THEME_COLOR,
-  },
-  notice: {
-    color: COLORS.white,
-    textAlign: 'center',
-    padding: 15,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: 15,
-    justifyContent: 'space-between',
     backgroundColor: APP_THEME_COLOR,
   },
-  headerTitle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  menuBars: {
-    backgroundColor: COLORS.violet,
-    height: 50,
-    aspectRatio: 1,
-    borderRadius: 25,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
   headerLabel: {
+    flex: 1,
     fontSize: moderateScale(20),
     fontWeight: '500',
     color: COLORS.white,
-    padding: 15,
+    paddingRight: 15,
   },
-  selectCity: {
-    width: 100,
-    aspectRatio: 90 / 32,
+  button: {
+    minHeight: 44,
+    paddingHorizontal: 16,
     backgroundColor: COLORS.violet,
     justifyContent: 'center',
     alignItems: 'center',
     borderRadius: 10,
   },
-  selectCityLabel: {
+  buttonLabel: {
     fontSize: moderateScale(16),
     fontWeight: '500',
-    color: COLORS.lightBlue,
+    color: COLORS.info200,
+  },
+  emptyState: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: APP_THEME_COLOR,
+  },
+  emptyTitle: {
+    fontSize: moderateScale(20),
+    fontWeight: '500',
+    color: COLORS.white,
+    textAlign: 'center',
+  },
+  emptyMessage: {
+    fontSize: moderateScale(16),
+    color: COLORS.primary100,
+    textAlign: 'center',
+    marginTop: 8,
+    marginBottom: 24,
+  },
+  secondaryAction: {
+    fontSize: moderateScale(16),
+    color: COLORS.info200,
+    padding: 16,
   },
 });

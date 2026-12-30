@@ -1,71 +1,85 @@
 import {useFocusEffect} from '@react-navigation/native';
 import {useCallback, useEffect, useState} from 'react';
-import {Alert, PermissionsAndroid, Platform} from 'react-native';
+import {AppState, PermissionsAndroid, Platform} from 'react-native';
 import Geolocation from 'react-native-geolocation-service';
 import type {Coordinates} from './weatherApi';
 
-/** `blocked`: the system does not show the permission prompt again. */
-export type LocationPermission = 'checking' | 'granted' | 'denied' | 'blocked';
+const ANDROID_PERMISSIONS = [
+  PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION,
+];
 
-async function requestLocationPermission(): Promise<LocationPermission> {
+/** Rounds to about 1 km, so small position changes do not reload the weather. */
+const roundCoordinate = (degrees: number) => Math.round(degrees * 100) / 100;
+
+export type LocationPermission = 'checking' | 'granted' | 'denied';
+
+/** `prompt: false` reads the permission and never shows the system prompt. */
+async function hasLocationPermission(prompt: boolean): Promise<boolean> {
   if (Platform.OS === 'ios') {
-    const result = await Geolocation.requestAuthorization('whenInUse');
-    return result === 'granted' ? 'granted' : 'denied';
+    // iOS shows its prompt one time only. Later calls return the stored answer.
+    return (await Geolocation.requestAuthorization('whenInUse')) === 'granted';
   }
-
-  const result = await PermissionsAndroid.request(
-    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+  // Approximate location is sufficient, so one granted permission is enough.
+  if (prompt) {
+    const results = await PermissionsAndroid.requestMultiple(
+      ANDROID_PERMISSIONS,
+    );
+    return ANDROID_PERMISSIONS.some(
+      permission => results[permission] === PermissionsAndroid.RESULTS.GRANTED,
+    );
+  }
+  const checks = await Promise.all(
+    ANDROID_PERMISSIONS.map(permission => PermissionsAndroid.check(permission)),
   );
-  if (result === PermissionsAndroid.RESULTS.GRANTED) {
-    return 'granted';
-  }
-  return result === PermissionsAndroid.RESULTS.NEVER_ASK_AGAIN
-    ? 'blocked'
-    : 'denied';
+  return checks.includes(true);
 }
 
 /**
- * Requests the location permission one time on mount.
+ * Requests the location permission on mount.
+ * Reads the permission again when the app returns from the Settings app.
  * Reads the device position on each screen focus while `enabled` is true.
  */
 export function useDeviceLocation(enabled: boolean) {
   const [permission, setPermission] = useState<LocationPermission>('checking');
   const [coordinates, setCoordinates] = useState<Coordinates>();
-  const [error, setError] = useState<string>();
-
-  const requestPermission = useCallback(() => {
-    requestLocationPermission()
-      .then(setPermission)
-      .catch(() => setPermission('denied'));
-  }, []);
-
-  useEffect(requestPermission, [requestPermission]);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (permission === 'denied') {
-      Alert.alert(
-        'Alert',
-        'Please grant location access to use weather teller',
-        [{text: 'ok', onPress: requestPermission}],
-      );
-    }
-  }, [permission, requestPermission]);
+    const update = (prompt: boolean) =>
+      hasLocationPermission(prompt)
+        .then(granted => setPermission(granted ? 'granted' : 'denied'))
+        .catch(() => setPermission('denied'));
+
+    update(true);
+    const subscription = AppState.addEventListener('change', appState => {
+      if (appState === 'active') {
+        update(false);
+      }
+    });
+    return () => subscription.remove();
+  }, []);
+
+  const retry = useCallback(() => {
+    setFailed(false);
+    Geolocation.getCurrentPosition(
+      ({coords}) =>
+        setCoordinates({
+          latitude: roundCoordinate(coords.latitude),
+          longitude: roundCoordinate(coords.longitude),
+        }),
+      () => setFailed(true),
+      {enableHighAccuracy: false, timeout: 15000, maximumAge: 10000},
+    );
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
-      if (!enabled || permission !== 'granted') {
-        return;
+      if (enabled && permission === 'granted') {
+        retry();
       }
-      Geolocation.getCurrentPosition(
-        ({coords: {latitude, longitude}}) => {
-          setCoordinates({latitude, longitude});
-          setError(undefined);
-        },
-        positionError => setError(positionError.message),
-        {enableHighAccuracy: true, timeout: 15000, maximumAge: 10000},
-      );
-    }, [enabled, permission]),
+    }, [enabled, permission, retry]),
   );
 
-  return {permission, coordinates, error};
+  return {permission, coordinates, failed, retry};
 }

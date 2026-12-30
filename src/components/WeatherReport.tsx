@@ -1,26 +1,32 @@
 import React from 'react';
-import {FlatList, Image, StyleSheet, Text, View} from 'react-native';
+import {
+  FlatList,
+  Image,
+  RefreshControl,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import {moderateScale, scale, verticalScale} from 'react-native-size-matters';
 import {COLORS, HORIZONTAL_GAP, VERTICAL_GAP} from '../theme';
-import {
-  formatDeviceDate,
-  formatDeviceTime,
-  formatTimeAtUtcOffset,
-  useCurrentMinute,
-  weekdayAtUtcOffset,
-} from '../time';
-import type {Reading, Weather} from '../weatherApi';
+import {formatDate, formatTime, useCurrentMinute, weekday} from '../time';
+import {useAnnouncement} from '../useAnnouncement';
+import type {DailyForecast, Weather} from '../weatherApi';
 
 const iconSource = (icon: string) => ({
   uri: `https://openweathermap.org/img/wn/${icon}@4x.png`,
 });
 
-const Clock = () => {
+const formatDegrees = (celsius: number) => `${Math.round(celsius)}°`;
+
+/** Shows the local time of the place, not the time of the device. */
+const Clock = ({utcOffsetSeconds}: {utcOffsetSeconds: number}) => {
   const now = useCurrentMinute();
   return (
     <View style={styles.clock}>
-      <Text style={styles.time}>{formatDeviceTime(now)}</Text>
-      <Text style={styles.date}>{formatDeviceDate(now)}</Text>
+      <Text style={styles.time}>{formatTime(now, utcOffsetSeconds)}</Text>
+      <Text style={styles.date}>{formatDate(now, utcOffsetSeconds)}</Text>
     </View>
   );
 };
@@ -33,88 +39,124 @@ const Detail = ({title, value}: {title: string; value: string}) => (
 );
 
 const CurrentConditions = ({weather}: {weather: Weather}) => {
-  const {current, sunriseUnixSeconds, sunsetUnixSeconds, utcOffsetSeconds} =
-    weather;
+  const {utcOffsetSeconds} = weather;
 
   return (
     <View style={styles.currentConditions}>
       <View style={styles.row}>
-        <Clock />
-        <View style={styles.currentCard}>
+        <Clock utcOffsetSeconds={utcOffsetSeconds} />
+        <View
+          accessible
+          accessibilityLabel={`${weather.condition}, ${Math.round(
+            weather.celsius,
+          )} degrees Celsius`}
+          style={styles.currentCard}>
           <Image
-            source={iconSource(current.icon)}
+            source={iconSource(weather.icon)}
             style={styles.currentIcon}
             resizeMode="contain"
           />
           <Text style={styles.currentTemperature}>
-            {Math.round(current.celsius)}°C
+            {formatDegrees(weather.celsius)}C
           </Text>
+          <Text style={styles.currentCondition}>{weather.condition}</Text>
         </View>
       </View>
 
       <View style={styles.details}>
-        <Detail title="Humidity" value={`${current.humidityPercent}%`} />
-        <Detail title="Pressure" value={`${current.pressureHpa} hPa`} />
+        <Detail title="Humidity" value={`${weather.humidityPercent}%`} />
+        <Detail title="Pressure" value={`${weather.pressureHpa} hPa`} />
         <Detail
           title="Sunrise"
-          value={formatTimeAtUtcOffset(sunriseUnixSeconds, utcOffsetSeconds)}
+          value={formatTime(weather.sunriseUnixSeconds, utcOffsetSeconds)}
         />
         <Detail
           title="Sunset"
-          value={formatTimeAtUtcOffset(sunsetUnixSeconds, utcOffsetSeconds)}
+          value={formatTime(weather.sunsetUnixSeconds, utcOffsetSeconds)}
         />
       </View>
     </View>
   );
 };
 
-const ForecastValue = ({title, value}: {title: string; value: string}) => (
-  <View style={styles.forecastValue}>
-    <Text style={styles.forecastTitle}>{title}</Text>
-    <Text style={styles.forecastText}>{value}</Text>
-  </View>
-);
-
 type ForecastRowProps = {
-  reading: Reading;
-  weekday: string;
+  forecast: DailyForecast;
+  day: string;
   highlighted: boolean;
 };
 
-const ForecastRow = ({reading, weekday, highlighted}: ForecastRowProps) => (
+const ForecastRow = ({forecast, day, highlighted}: ForecastRowProps) => (
   <View
+    accessible
+    accessibilityLabel={`${day}, ${forecast.condition}, high ${Math.round(
+      forecast.maxCelsius,
+    )} degrees, low ${Math.round(forecast.minCelsius)} degrees`}
     style={[styles.forecastRow, highlighted && styles.forecastRowHighlighted]}>
-    <View style={styles.forecastCondition}>
-      <Text style={styles.forecastTitle}>{weekday}</Text>
-      <Image
-        source={iconSource(reading.icon)}
-        style={styles.forecastIcon}
-        resizeMode="contain"
-      />
-      <Text style={styles.condition}>{reading.condition}</Text>
-    </View>
-    <ForecastValue title="Pressure" value={`${reading.pressureHpa} hPa`} />
-    <ForecastValue title="Humidity" value={`${reading.humidityPercent}%`} />
+    <Text style={styles.forecastDay}>{day}</Text>
+    <Image
+      source={iconSource(forecast.icon)}
+      style={styles.forecastIcon}
+      resizeMode="contain"
+    />
+    <Text style={styles.forecastCondition}>{forecast.condition}</Text>
+    <Text style={styles.forecastMax}>
+      ↑ {formatDegrees(forecast.maxCelsius)}
+    </Text>
+    <Text style={styles.forecastMin}>
+      ↓ {formatDegrees(forecast.minCelsius)}
+    </Text>
   </View>
 );
 
-export const WeatherReport = ({weather}: {weather: Weather}) => (
+const REFRESH_FAILED = "Couldn't refresh the weather. Tap to try again.";
+
+const RefreshFailedNotice = ({onRetry}: {onRetry: () => void}) => {
+  useAnnouncement(REFRESH_FAILED);
+
+  return (
+    <TouchableOpacity
+      accessibilityRole="button"
+      style={styles.refreshFailed}
+      onPress={onRetry}>
+      <Text style={styles.refreshFailedText}>{REFRESH_FAILED}</Text>
+    </TouchableOpacity>
+  );
+};
+
+type WeatherReportProps = {
+  weather: Weather;
+  refreshing: boolean;
+  refreshFailed: boolean;
+  onRefresh: () => void;
+};
+
+export const WeatherReport = ({
+  weather,
+  refreshing,
+  refreshFailed,
+  onRefresh,
+}: WeatherReportProps) => (
   <View style={styles.container}>
+    {refreshFailed && <RefreshFailedNotice onRetry={onRefresh} />}
     <CurrentConditions weather={weather} />
     <FlatList
       style={styles.forecastList}
       data={weather.daily}
-      keyExtractor={reading => String(reading.unixSeconds)}
+      keyExtractor={forecast => String(forecast.unixSeconds)}
       renderItem={({item, index}) => (
         <ForecastRow
-          reading={item}
-          weekday={weekdayAtUtcOffset(
-            item.unixSeconds,
-            weather.utcOffsetSeconds,
-          )}
+          forecast={item}
+          day={weekday(item.unixSeconds, weather.utcOffsetSeconds)}
           highlighted={index % 2 === 0}
         />
       )}
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={onRefresh}
+          tintColor={COLORS.info200}
+        />
+      }
       showsVerticalScrollIndicator={false}
     />
   </View>
@@ -137,7 +179,7 @@ const styles = StyleSheet.create({
   time: {
     fontSize: moderateScale(35),
     color: COLORS.white,
-    fontWeight: '100',
+    fontWeight: '300',
   },
   date: {
     fontSize: moderateScale(25),
@@ -162,6 +204,20 @@ const styles = StyleSheet.create({
     fontSize: moderateScale(18),
     color: COLORS.white,
     fontWeight: '700',
+  },
+  currentCondition: {
+    fontSize: moderateScale(15),
+    color: COLORS.primary100,
+  },
+  refreshFailed: {
+    minHeight: 44,
+    justifyContent: 'center',
+    paddingHorizontal: HORIZONTAL_GAP,
+    backgroundColor: COLORS.basic800,
+  },
+  refreshFailedText: {
+    fontSize: moderateScale(15),
+    color: COLORS.white,
   },
   details: {
     backgroundColor: COLORS.basic800,
@@ -189,38 +245,40 @@ const styles = StyleSheet.create({
   },
   forecastRow: {
     flexDirection: 'row',
-    padding: moderateScale(15),
     alignItems: 'center',
+    paddingHorizontal: moderateScale(15),
+    paddingVertical: moderateScale(8),
     backgroundColor: COLORS.semiDarkBlue,
   },
   forecastRowHighlighted: {
     backgroundColor: COLORS.darkViolet,
   },
-  forecastCondition: {
-    alignItems: 'center',
+  forecastDay: {
+    flex: 1,
+    fontSize: moderateScale(16),
+    color: COLORS.white,
   },
   forecastIcon: {
-    width: scale(100),
-    height: verticalScale(50),
+    width: scale(44),
+    height: scale(44),
   },
-  condition: {
+  forecastCondition: {
+    flex: 1,
     fontSize: moderateScale(15),
+    color: COLORS.purple,
+    marginLeft: scale(6),
+  },
+  forecastMax: {
+    minWidth: scale(52),
+    textAlign: 'right',
+    fontSize: moderateScale(16),
     fontWeight: '600',
     color: COLORS.white,
   },
-  forecastValue: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  forecastTitle: {
+  forecastMin: {
+    minWidth: scale(52),
+    textAlign: 'right',
     fontSize: moderateScale(16),
     color: COLORS.purple,
-    marginBottom: 7,
-  },
-  forecastText: {
-    fontSize: moderateScale(16),
-    color: COLORS.white,
-    marginBottom: 7,
   },
 });
