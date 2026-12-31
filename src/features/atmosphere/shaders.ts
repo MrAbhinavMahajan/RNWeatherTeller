@@ -1,3 +1,5 @@
+import type { SkyStops } from '@core/theme/atmosphere';
+
 const NOISE = `
 // 1 below the first edge, 0 above the second. A smoothstep with reversed edges is undefined.
 float fade(float near, float far, float x) { return 1.0 - smoothstep(near, far, x); }
@@ -124,3 +126,9 @@ half4 main(float2 p) {
   return half4(half(a));
 }
 `;
+
+/** Five colours as one list of numbers from 0 to 1, for `uStops`. */
+export function stopUniform(stops: SkyStops): number[] {
+  'worklet';
+  return stops.flatMap((color) => color.map((channel) => channel / 255));
+}

@@ -9,7 +9,7 @@ import { SCRIM_RGB, toCss } from '@core/theme/contrast';
 import { useResponsiveLayout } from '@core/theme/responsive';
 
 import { Parallax, type Offset } from './Parallax';
-import { PARTICLE_SHADER, SKY_SHADER } from './shaders';
+import { PARTICLE_SHADER, SKY_SHADER, stopUniform } from './shaders';
 import { useAtmosphere } from './useAtmosphereMode';
 import { useSkyClock } from './useSkyClock';
 
@@ -44,7 +44,7 @@ export function SkyStage({ sample, visible }: SkyStageProps) {
     return {
       uSize: [width, height],
       uTime: time.get(),
-      uStops: stops.flatMap((color) => color.map((channel) => channel / 255)),
+      uStops: stopUniform(stops),
       uBody: [
         width * (0.1 + 0.8 * sun.progress),
         arc.bottom - arc.rise * Math.sin(Math.PI * sun.progress),
