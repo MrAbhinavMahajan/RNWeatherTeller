@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
 import { Alert, DevSettings, I18nManager } from 'react-native';
 
 import type { Language } from '@/core/domain/settings';
@@ -12,26 +11,25 @@ import { useResolvedSettings } from './useFormattedWeather';
 function applyLanguage(language: Language): boolean {
   void i18n.changeLanguage(language);
   const rtl = isRtl(language);
-  if (rtl === I18nManager.isRTL) return false;
   I18nManager.allowRTL(rtl);
   I18nManager.forceRTL(rtl);
-  return true;
+  return rtl !== I18nManager.isRTL;
 }
 
 /** Keeps i18next and the layout direction equal to the language setting. */
 export function useLanguageSync(): void {
   const { language } = useResolvedSettings();
-  const { t } = useTranslation();
 
+  // Uses `i18n.t`, not `useTranslation`: that `t` changes with each language change and would run this effect again.
   useEffect(() => {
     if (!applyLanguage(language)) return;
     // A release build has no reload API without `expo-updates`, so the user reopens the app.
     if (__DEV__) {
-      Alert.alert(t('settings.reloadTitle'), t('settings.reloadNow'), [
-        { text: t('settings.reload'), onPress: () => DevSettings.reload() },
+      Alert.alert(i18n.t('settings.reloadTitle'), i18n.t('settings.reloadNow'), [
+        { text: i18n.t('settings.reload'), onPress: () => DevSettings.reload() },
       ]);
     } else {
-      Alert.alert(t('settings.reloadTitle'), t('settings.reloadManual'), [{ text: t('common.done') }]);
+      Alert.alert(i18n.t('settings.reloadTitle'), i18n.t('settings.reloadManual'), [{ text: i18n.t('common.done') }]);
     }
-  }, [language, t]);
+  }, [language]);
 }
