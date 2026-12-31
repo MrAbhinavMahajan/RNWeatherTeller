@@ -1,9 +1,9 @@
 import type { TFunction } from 'i18next';
 
-import { formatHour, type ClockFormat } from '@/core/engines/formatters';
-import type { HumanSummary } from '@/core/engines/humanSummary';
-import type { RainNowcast } from '@/core/engines/rainNowcast';
-import type { YesterdayDelta } from '@/core/engines/vsYesterday';
+import { formatHour, type ClockFormat } from './formatters';
+import type { HumanSummary } from '@core/engines/humanSummary';
+import type { RainNowcast } from '@core/engines/rainNowcast';
+import type { YesterdayDelta } from '@core/engines/vsYesterday';
 
 /** Turns engine results (keys and raw parameters) into sentences in the active language. */
 
@@ -24,5 +24,7 @@ export function deltaText(t: TFunction, delta: YesterdayDelta): string {
     'count' in delta.temperature
       ? t(delta.temperature.key, { count: delta.temperature.count })
       : t(delta.temperature.key);
-  return delta.humidity ? t('delta.withHumidity', { temperature, humidity: t(delta.humidity) }) : temperature;
+  return delta.humidity
+    ? t('delta.withHumidity', { temperature, humidity: t(delta.humidity) })
+    : temperature;
 }

@@ -14,7 +14,14 @@ const response = {
   longitude: 8.54,
   utc_offset_seconds: 7200,
   timezone: 'Europe/Zurich',
-  current: { time: 1_781_524_800, interval: 900, ...point, wind_direction_10m: 225, uv_index: 4.2, is_day: 1 },
+  current: {
+    time: 1_781_524_800,
+    interval: 900,
+    ...point,
+    wind_direction_10m: 225,
+    uv_index: 4.2,
+    is_day: 1,
+  },
   hourly: {
     time: [1_781_521_200, 1_781_524_800],
     temperature_2m: [17, 18.4],
@@ -58,7 +65,11 @@ describe('Open-Meteo adapter', () => {
       condition: 'partlyCloudy',
       isDay: true,
     });
-    expect(snapshot.hourly[0]).toMatchObject({ condition: 'rain', precipProbabilityPct: 0, uvIndex: 0 });
+    expect(snapshot.hourly[0]).toMatchObject({
+      condition: 'rain',
+      precipProbabilityPct: 0,
+      uvIndex: 0,
+    });
     expect(snapshot.daily[0]).toMatchObject({
       maxC: 22.1,
       sunrise: 1_781_494_140_000,
@@ -81,8 +92,18 @@ describe('Open-Meteo adapter', () => {
     const { timezone: _omitted, ...withoutZone } = response;
     expect(() => openMeteoForecastSchema.parse(withoutZone)).toThrow();
     expect(() =>
-      openMeteoForecastSchema.parse({ ...response, current: { ...response.current, temperature_2m: '18' } }),
+      openMeteoForecastSchema.parse({
+        ...response,
+        current: { ...response.current, temperature_2m: '18' },
+      }),
     ).toThrow();
+  });
+
+  it('rejects a response with a short array', () => {
+    const short = { ...response, hourly: { ...response.hourly, temperature_2m: [17] } };
+    expect(() => toSnapshot(openMeteoForecastSchema.parse(short), null)).toThrow(
+      'no value at index 1',
+    );
   });
 
   it.each([

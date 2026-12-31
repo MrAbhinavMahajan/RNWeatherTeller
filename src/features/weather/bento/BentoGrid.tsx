@@ -1,12 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
-import type { WeatherSnapshot } from '@/core/domain/weather';
-import { rankBentoCards } from '@/core/engines/bentoRanking';
-import type { Polarity } from '@/core/theme/atmosphere';
-import { spacing } from '@/core/theme/tokens';
-import { useSettingsStore } from '@/features/settings/store';
-import { useResolvedSettings } from '@/features/settings/useFormattedWeather';
-import { GlassCard } from '@/shared/GlassCard';
+import type { WeatherSnapshot } from '@core/domain/weather';
+import { rankBentoCards } from '@core/engines/bentoRanking';
+import type { Polarity } from '@core/theme/atmosphere';
+import { spacing } from '@core/theme/tokens';
+import { useSettingsStore } from '@core/settings/store';
+import { useResolvedSettings } from '@core/settings/useFormattedWeather';
+import { GlassCard } from '@shared/GlassCard';
 
 import { BENTO_CARDS } from './cards';
 
@@ -25,7 +25,11 @@ export function BentoGrid({ snapshot, polarity, ink }: BentoGridProps) {
       {rankBentoCards(snapshot, lens, aqiStandard).map((id) => {
         const { Card, wide } = BENTO_CARDS[id];
         return (
-          <GlassCard key={id} polarity={polarity} style={[styles.card, wide ? styles.wide : styles.half]}>
+          <GlassCard
+            key={id}
+            polarity={polarity}
+            style={[styles.card, wide ? styles.wide : styles.half]}
+          >
             <Card snapshot={snapshot} ink={ink} />
           </GlassCard>
         );

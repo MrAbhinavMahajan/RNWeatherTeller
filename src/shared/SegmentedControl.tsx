@@ -2,11 +2,14 @@ import { useEffect } from 'react';
 import { I18nManager, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { radius, sheet, spacing, tabularNums, type } from '@/core/theme/tokens';
+import { useType } from '@core/i18n/typography';
+import { radius, sheet, spacing, tabularNums } from '@core/theme/tokens';
 
 export interface Option<T extends string> {
   value: T;
   label: string;
+  /** A second line. Only `OptionSheet` shows it. */
+  detail?: string;
 }
 
 interface SegmentedControlProps<T extends string> {
@@ -28,6 +31,7 @@ export function SegmentedControl<T extends string>({
   onChange,
   accessibilityLabel,
 }: SegmentedControlProps<T>) {
+  const type = useType();
   const selected = options.findIndex((option) => option.value === value);
   const trackWidth = useSharedValue(0);
   const position = useSharedValue(selected);
@@ -38,7 +42,10 @@ export function SegmentedControl<T extends string>({
 
   const thumb = useAnimatedStyle(() => {
     const segment = trackWidth.get() / options.length;
-    return { width: segment - 2 * INSET, transform: [{ translateX: DIRECTION * position.get() * segment }] };
+    return {
+      width: segment - 2 * INSET,
+      transform: [{ translateX: DIRECTION * position.get() * segment }],
+    };
   });
 
   return (
@@ -46,7 +53,8 @@ export function SegmentedControl<T extends string>({
       accessibilityRole="radiogroup"
       accessibilityLabel={accessibilityLabel}
       onLayout={(event) => trackWidth.set(event.nativeEvent.layout.width)}
-      style={styles.track}>
+      style={styles.track}
+    >
       <Animated.View style={[styles.thumb, thumb]} />
       {options.map((option, index) => (
         <Pressable
@@ -54,11 +62,17 @@ export function SegmentedControl<T extends string>({
           accessibilityRole="radio"
           accessibilityState={{ selected: index === selected }}
           onPress={() => onChange(option.value)}
-          style={styles.segment}>
+          style={styles.segment}
+        >
           <Text
             numberOfLines={1}
             adjustsFontSizeToFit
-            style={[type.label, tabularNums, index === selected ? styles.selectedText : styles.text]}>
+            style={[
+              type.label,
+              tabularNums,
+              index === selected ? styles.selectedText : styles.text,
+            ]}
+          >
             {option.label}
           </Text>
         </Pressable>
@@ -70,7 +84,7 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    height: spacing.xl,
+    minHeight: spacing.xl,
     borderRadius: radius.pill,
     backgroundColor: sheet.field,
   },
@@ -82,7 +96,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: sheet.ink,
   },
-  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.xs },
+  segment: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.xs },
   text: { color: sheet.ink },
   selectedText: { color: sheet.surface },
 });

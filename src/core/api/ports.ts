@@ -1,5 +1,5 @@
-import type { Language } from '@/core/domain/settings';
-import type { GeoLocation, WeatherSnapshot } from '@/core/domain/weather';
+import type { Language } from '@core/domain/settings';
+import type { GeoLocation, WeatherSnapshot } from '@core/domain/weather';
 
 export interface WeatherProvider {
   getSnapshot(location: GeoLocation, signal?: AbortSignal): Promise<WeatherSnapshot>;

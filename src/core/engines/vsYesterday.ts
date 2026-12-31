@@ -1,10 +1,11 @@
-import type { TemperatureUnit } from '@/core/domain/settings';
-import type { WeatherSnapshot } from '@/core/domain/weather';
+import type { TemperatureUnit } from '@core/domain/settings';
+import type { WeatherSnapshot } from '@core/domain/weather';
 
 import { hoursBetween } from './timezone';
 import { convertTemperatureDelta } from './units';
 
-export type HumidityChangeKey = 'delta.muchMoreHumid' | 'delta.moreHumid' | 'delta.lessHumid' | 'delta.muchLessHumid';
+type HumidityChangeKey =
+  'delta.muchMoreHumid' | 'delta.moreHumid' | 'delta.lessHumid' | 'delta.muchLessHumid';
 
 export interface YesterdayDelta {
   temperature: { key: 'delta.same' } | { key: 'delta.warmer' | 'delta.cooler'; count: number };
@@ -20,12 +21,17 @@ function humidityChange(deltaPct: number): HumidityChangeKey | null {
 }
 
 /** Compares now with the same hour yesterday. Returns null when that hour is missing. */
-export function compareToYesterday(snapshot: WeatherSnapshot, unit: TemperatureUnit): YesterdayDelta | null {
+export function compareToYesterday(
+  snapshot: WeatherSnapshot,
+  unit: TemperatureUnit,
+): YesterdayDelta | null {
   const { current, hourly } = snapshot;
   const then = hourly.find((point) => Math.abs(hoursBetween(point.time, current.time) - 24) <= 0.5);
   if (!then) return null;
 
-  const degrees = Math.round(convertTemperatureDelta(current.temperatureC - then.temperatureC, unit));
+  const degrees = Math.round(
+    convertTemperatureDelta(current.temperatureC - then.temperatureC, unit),
+  );
   return {
     temperature:
       degrees === 0

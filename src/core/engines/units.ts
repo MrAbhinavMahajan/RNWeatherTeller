@@ -1,4 +1,4 @@
-import type { PrecipUnit, PressureUnit, TemperatureUnit, WindUnit } from '@/core/domain/settings';
+import type { PrecipUnit, PressureUnit, TemperatureUnit, WindUnit } from '@core/domain/settings';
 
 /** Domain data stays in °C, km/h, mm and hPa. These functions convert for display only. */
 

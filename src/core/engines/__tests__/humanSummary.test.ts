@@ -26,7 +26,10 @@ describe('buildHumanSummary', () => {
   });
 
   it('ignores rain outside the look-ahead window', () => {
-    const snapshot = snapshotWith({}, [hourAt(-1, { condition: 'rain' }), hourAt(7, { condition: 'rain' })]);
+    const snapshot = snapshotWith({}, [
+      hourAt(-1, { condition: 'rain' }),
+      hourAt(7, { condition: 'rain' }),
+    ]);
     expect(buildHumanSummary(snapshot).priority).toBe('pleasant');
   });
 
@@ -42,8 +45,15 @@ describe('buildHumanSummary', () => {
   });
 
   it('ranks rain above heat and wind', () => {
-    const summary = buildHumanSummary(snapshotWith({ condition: 'rain', apparentC: 38, windKph: 40 }));
-    expect(summary).toEqual({ priority: 'rain', key: 'summary.rainNow', feel: 'feel.hot', sky: 'sky.rain' });
+    const summary = buildHumanSummary(
+      snapshotWith({ condition: 'rain', apparentC: 38, windKph: 40 }),
+    );
+    expect(summary).toEqual({
+      priority: 'rain',
+      key: 'summary.rainNow',
+      feel: 'feel.hot',
+      sky: 'sky.rain',
+    });
   });
 
   it('ranks heat and UV above wind', () => {

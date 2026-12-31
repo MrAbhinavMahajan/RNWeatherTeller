@@ -1,5 +1,12 @@
-import type { WeatherSnapshot } from '@/core/domain/weather';
-import { contrastRatio, mixRgb, SCRIM_RGB, skyStops, TEXT_RGB, WCAG_AA } from '@/core/theme/atmosphere';
+import type { WeatherSnapshot } from '@core/domain/weather';
+import {
+  contrastRatio,
+  mixRgb,
+  SCRIM_RGB,
+  skyStops,
+  TEXT_RGB,
+  WCAG_AA,
+} from '@core/theme/atmosphere';
 
 import { dayAt, HOUR, hourAt, NOON, snapshotWith } from '../__fixtures__/weather';
 import { buildSkyTimeline, sampleSky } from '../skyTimeline';
@@ -21,8 +28,8 @@ describe('buildSkyTimeline', () => {
   it('starts at now and holds the next 24 forecast hours', () => {
     expect(timeline.frames).toHaveLength(25);
     expect(timeline.frames[0].time).toBe(NOON);
-    expect(timeline.frames[1].time).toBe(NOON + HOUR);
-    expect(timeline.frames[24].time).toBe(NOON + 24 * HOUR);
+    expect(timeline.frames[1]?.time).toBe(NOON + HOUR);
+    expect(timeline.frames[24]?.time).toBe(NOON + 24 * HOUR);
   });
 });
 
@@ -57,7 +64,10 @@ describe('sampleSky', () => {
 
   it('fades the body out at the horizon and shows the moon after sunset', () => {
     expect(sampleSky(timeline, 6).bodyOpacity).toBeCloseTo(0);
-    expect(sampleSky(timeline, 12)).toMatchObject({ bodyOpacity: 1, sun: { phase: 'night', body: 'moon' } });
+    expect(sampleSky(timeline, 12)).toMatchObject({
+      bodyOpacity: 1,
+      sun: { phase: 'night', body: 'moon' },
+    });
   });
 
   it('keeps text at WCAG AA at every scrub position', () => {

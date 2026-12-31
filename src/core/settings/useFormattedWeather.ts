@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
 
-import type { ResolvedSettings } from '@/core/domain/settings';
-import type { ClockFormat } from '@/core/engines/formatters';
-import { resolveSettings } from '@/core/engines/resolveSettings';
-import { convertTemperature, convertWind } from '@/core/engines/units';
+import type { ResolvedSettings } from '@core/domain/settings';
+import { convertTemperature, convertWind } from '@core/engines/units';
+import type { ClockFormat } from '@core/i18n/formatters';
+import { resolveSettings } from '@core/i18n/resolver';
 
 import { deviceLocale } from './device';
 import { useSettingsStore } from './store';
@@ -34,7 +34,11 @@ export function useFormattedWeather(): WeatherFormat {
       windUnit: resolved.wind,
       temperature: (celsius: number) => Math.round(convertTemperature(celsius, resolved.temp)),
       wind: (kmh: number) => Math.round(convertWind(kmh, resolved.wind)),
-      clock: (timeZone: string) => ({ timeZone, language: resolved.language, hour12: resolved.hour12 }),
+      clock: (timeZone: string) => ({
+        timeZone,
+        locale: resolved.formatLocale,
+        hour12: resolved.hour12,
+      }),
     }),
     [resolved],
   );

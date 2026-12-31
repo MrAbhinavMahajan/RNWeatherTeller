@@ -1,13 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { useWindowDimensions, View, type FlatList as FlatListType } from 'react-native';
 import { FlatList } from 'react-native-gesture-handler';
 
-import type { GeoLocation } from '@/core/domain/weather';
-import { WeatherScreen } from '@/features/weather/WeatherScreen';
+import type { GeoLocation } from '@core/domain/weather';
 
 import { useLocations } from './store';
 
-export function CityPager() {
+export function CityPager({ renderCity }: { renderCity: (city: GeoLocation) => ReactNode }) {
   const { width } = useWindowDimensions();
   const cities = useLocations((state) => state.cities);
   const activeId = useLocations((state) => state.activeId);
@@ -38,11 +37,7 @@ export function CityPager() {
         const city = cities[Math.round(event.nativeEvent.contentOffset.x / width)];
         if (city) setActive(city.id);
       }}
-      renderItem={({ item }) => (
-        <View style={{ width }}>
-          <WeatherScreen location={item} />
-        </View>
-      )}
+      renderItem={({ item }) => <View style={{ width }}>{renderCity(item)}</View>}
     />
   );
 }

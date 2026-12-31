@@ -1,13 +1,19 @@
-import type { Language } from '@/core/domain/settings';
+import { NOON } from '@core/engines/__fixtures__/weather';
 
-import { NOON } from '../__fixtures__/weather';
-import { formatHour, formatNumber, formatTime, formatWeekday, type ClockFormat } from '../formatters';
+import {
+  formatDate,
+  formatHour,
+  formatNumber,
+  formatTime,
+  formatWeekday,
+  type ClockFormat,
+} from '../formatters';
 
 /** ICU puts a narrow no-break space before AM/PM. The tests compare with a plain space. */
 const plain = (text: string) => text.replace(/[\u202f\u00a0]/g, ' ');
-const clock = (timeZone: string, language: Language = 'en', hour12 = true): ClockFormat => ({
+const clock = (timeZone: string, locale = 'en', hour12 = true): ClockFormat => ({
   timeZone,
-  language,
+  locale: `${locale}-u-ca-gregory-nu-latn`,
   hour12,
 });
 
@@ -39,19 +45,39 @@ describe('city-local time', () => {
 });
 
 describe('locales', () => {
-  it.each(['en', 'hi', 'ar'] as const)('keeps Latin digits and the city zone in %s', (language) => {
-    expect(formatTime(NOON, clock('Asia/Kolkata', language, false))).toBe('17:30');
-    expect(formatTime(NOON, clock('Asia/Kolkata', language))).toMatch(/5:30/);
-  });
+  it.each(['en-IN', 'hi-IN', 'kn-IN', 'de-DE', 'ar-SA'])(
+    'keeps Latin digits and the city zone in %s',
+    (language) => {
+      expect(formatTime(NOON, clock('Asia/Kolkata', language, false))).toBe('17:30');
+      expect(formatTime(NOON, clock('Asia/Kolkata', language))).toMatch(/5:30/);
+    },
+  );
 
   it('names the weekday in each language', () => {
-    const names = (['en', 'hi', 'ar'] as const).map((language) => formatWeekday(NOON, clock('UTC', language)));
-    expect(names).toEqual(['Mon', 'सोम', 'الاثنين']);
+    const names = ['en', 'hi', 'kn', 'de', 'ar'].map((language) =>
+      formatWeekday(NOON, clock('UTC', language)),
+    );
+    expect(names).toEqual(['Mon', 'सोम', 'ಸೋಮ', 'Mo', 'الاثنين']);
   });
 
   it('uses the decimal separator of the language', () => {
     expect(formatNumber(1234.5, 'en', 1)).toBe('1,234.5');
-    expect(formatNumber(1234.5, 'hi', 1)).toBe('1,234.5');
+    expect(formatNumber(1234.5, 'de-DE', 1)).toBe('1.234,5');
+    expect(formatNumber(1234567, 'en-IN')).toBe('12,34,567');
     expect(formatNumber(12.34, 'en')).toBe('12');
+  });
+
+  it('orders the date by region, not by language', () => {
+    expect(formatDate(NOON, clock('UTC', 'en-IN'))).toBe('15/06/2026');
+    expect(formatDate(NOON, clock('UTC', 'en-US'))).toBe('06/15/2026');
+    expect(formatDate(NOON, clock('UTC', 'de-DE'))).toBe('15.06.2026');
+  });
+
+  it('uses the Gregorian calendar in Saudi Arabia', () => {
+    expect(formatDate(NOON, clock('UTC', 'ar-SA'))).toContain('2026');
+  });
+
+  it('uses the date of the city', () => {
+    expect(formatDate(NOON, clock('Pacific/Kiritimati', 'en-IN'))).toBe('16/06/2026');
   });
 });

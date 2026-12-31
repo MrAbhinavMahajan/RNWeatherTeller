@@ -1,39 +1,22 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import type { WeatherSnapshot } from '@/core/domain/weather';
-import type { BentoCardId } from '@/core/engines/bentoRanking';
-import { formatNumber, formatTime, formatWeekday } from '@/core/engines/formatters';
-import { describeNowcast } from '@/core/engines/rainNowcast';
-import { aqiReading, cardinalDirection, uvReading } from '@/core/engines/scales';
-import { msToGoldenHour, sunEvents } from '@/core/engines/sun';
-import { nowcastText } from '@/core/i18n/weatherText';
-import { spacing, tabularNums, type } from '@/core/theme/tokens';
-import { useFormattedWeather } from '@/features/settings/useFormattedWeather';
+import type { BentoCardId } from '@core/engines/bentoRanking';
+import { describeNowcast } from '@core/engines/rainNowcast';
+import { aqiReading, cardinalDirection, uvReading } from '@core/engines/scales';
+import { msToGoldenHour, sunEvents } from '@core/engines/sun';
+import { formatNumber, formatTime } from '@core/i18n/formatters';
+import { nowcastText } from '@core/i18n/weatherText';
+import { spacing } from '@core/theme/tokens';
+import { useFormattedWeather } from '@core/settings/useFormattedWeather';
 
-export interface CardProps {
-  snapshot: WeatherSnapshot;
-  /** Text colour that has AA contrast on the card surface. */
-  ink: string;
-}
+import { Detail, Figure, Title, type CardProps } from './cardText';
+import { SevenDayCard } from './SevenDayCard';
 
 const NOWCAST_FULL_SCALE_MM = 1;
 const NOWCAST_BAR_HEIGHT = spacing.lg;
-const SHOW_RAIN_CHANCE_FROM_PCT = 20;
 const MINUTE_MS = 60_000;
-
-function Title({ ink, children }: { ink: string; children: ReactNode }) {
-  return <Text style={[styles.title, { color: ink }]}>{children}</Text>;
-}
-
-function Figure({ ink, children }: { ink: string; children: ReactNode }) {
-  return <Text style={[styles.figure, tabularNums, { color: ink }]}>{children}</Text>;
-}
-
-function Detail({ ink, children }: { ink: string; children: ReactNode }) {
-  return <Text style={[type.label, tabularNums, { color: ink }]}>{children}</Text>;
-}
 
 function RainCard({ snapshot, ink }: CardProps) {
   const { t } = useTranslation();
@@ -49,7 +32,10 @@ function RainCard({ snapshot, ink }: CardProps) {
               styles.bar,
               {
                 backgroundColor: ink,
-                height: Math.max(2, Math.min(1, point.precipMm / NOWCAST_FULL_SCALE_MM) * NOWCAST_BAR_HEIGHT),
+                height: Math.max(
+                  2,
+                  Math.min(1, point.precipMm / NOWCAST_FULL_SCALE_MM) * NOWCAST_BAR_HEIGHT,
+                ),
               },
             ]}
           />
@@ -61,7 +47,7 @@ function RainCard({ snapshot, ink }: CardProps) {
 
 function AirQualityCard({ snapshot, ink }: CardProps) {
   const { t } = useTranslation();
-  const { aqiStandard, language } = useFormattedWeather();
+  const { aqiStandard, formatLocale } = useFormattedWeather();
   const air = snapshot.airQuality;
   if (!air) return null;
   const reading = aqiReading(air, aqiStandard);
@@ -70,7 +56,7 @@ function AirQualityCard({ snapshot, ink }: CardProps) {
       <Title ink={ink}>{t(`aqi.title.${aqiStandard}`)}</Title>
       <Figure ink={ink}>{reading.value}</Figure>
       <Detail ink={ink}>{t(reading.band)}</Detail>
-      <Detail ink={ink}>{t('aqi.pm25', { value: formatNumber(air.pm25, language) })}</Detail>
+      <Detail ink={ink}>{t('aqi.pm25', { value: formatNumber(air.pm25, formatLocale) })}</Detail>
     </>
   );
 }
@@ -145,51 +131,10 @@ function WindCard({ snapshot, ink }: CardProps) {
   );
 }
 
-function SevenDayCard({ snapshot, ink }: CardProps) {
-  const { t } = useTranslation();
-  const format = useFormattedWeather();
-  const { current, daily, timeZone } = snapshot;
-  const clock = format.clock(timeZone);
-  const days = daily.slice(daily.findLastIndex((day) => day.time <= current.time));
-  const weekMin = Math.min(...days.map((day) => day.minC));
-  const weekSpan = Math.max(...days.map((day) => day.maxC)) - weekMin || 1;
-  const percent = (degrees: number) => `${(degrees / weekSpan) * 100}%` as const;
-  const number = [type.label, tabularNums, { color: ink }];
-
-  return (
-    <>
-      <Title ink={ink}>{t('week.title')}</Title>
-      {days.map((day, index) => (
-        <View key={day.time} style={styles.dayRow}>
-          <Text style={[type.label, styles.dayName, { color: ink }]}>
-            {index === 0 ? t('common.today') : formatWeekday(day.time, clock)}
-          </Text>
-          <View style={styles.dayChance}>
-            {day.precipProbabilityPct >= SHOW_RAIN_CHANCE_FROM_PCT && (
-              <Text style={number}>{Math.round(day.precipProbabilityPct)}%</Text>
-            )}
-          </View>
-          <View style={styles.dayTemp}>
-            <Text style={number}>{format.temperature(day.minC)}°</Text>
-          </View>
-          <View style={styles.range}>
-            <View
-              style={[
-                styles.rangeFill,
-                { backgroundColor: ink, start: percent(day.minC - weekMin), width: percent(day.maxC - day.minC) },
-              ]}
-            />
-          </View>
-          <View style={styles.dayTemp}>
-            <Text style={number}>{format.temperature(day.maxC)}°</Text>
-          </View>
-        </View>
-      ))}
-    </>
-  );
-}
-
-export const BENTO_CARDS: Record<BentoCardId, { Card: (props: CardProps) => ReactNode; wide: boolean }> = {
+export const BENTO_CARDS: Record<
+  BentoCardId,
+  { Card: (props: CardProps) => ReactNode; wide: boolean }
+> = {
   rain: { Card: RainCard, wide: true },
   airQuality: { Card: AirQualityCard, wide: false },
   uv: { Card: UvCard, wide: false },
@@ -201,15 +146,6 @@ export const BENTO_CARDS: Record<BentoCardId, { Card: (props: CardProps) => Reac
 const COMPASS_SIZE = spacing.xl;
 
 const styles = StyleSheet.create({
-  title: {
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '600',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-    marginBottom: spacing.xs,
-  },
-  figure: { fontSize: 40, lineHeight: 48, fontWeight: '300' },
   bars: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -228,11 +164,4 @@ const styles = StyleSheet.create({
   },
   needleFrame: { flex: 1, alignItems: 'center' },
   needle: { width: 2, height: COMPASS_SIZE / 2, borderRadius: 1 },
-  dayRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, height: spacing.lg },
-  dayName: { width: spacing.xxl + spacing.xs },
-  // Number columns align to the end side, so they mirror in a right-to-left layout.
-  dayChance: { width: spacing.xl, alignItems: 'flex-end' },
-  dayTemp: { width: 40, alignItems: 'flex-end' },
-  range: { flex: 1, height: 4, marginStart: spacing.xs, justifyContent: 'center' },
-  rangeFill: { position: 'absolute', height: 4, minWidth: 4, borderRadius: 2 },
 });

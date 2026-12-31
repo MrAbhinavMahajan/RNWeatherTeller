@@ -1,4 +1,9 @@
-import type { CurrentWeather, DailyPoint, HourlyPoint, WeatherSnapshot } from '@/core/domain/weather';
+import type {
+  CurrentWeather,
+  DailyPoint,
+  HourlyPoint,
+  WeatherSnapshot,
+} from '@core/domain/weather';
 
 export const HOUR = 3_600_000;
 /** 2026-06-15 12:00 UTC. */

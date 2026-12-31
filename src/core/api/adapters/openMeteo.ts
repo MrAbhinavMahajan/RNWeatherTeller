@@ -1,4 +1,4 @@
-import type { AirQuality, ConditionKind, GeoLocation, WeatherSnapshot } from '@/core/domain/weather';
+import type { AirQuality, ConditionKind, GeoLocation, WeatherSnapshot } from '@core/domain/weather';
 
 import type { WeatherProvider } from '../ports';
 import {
@@ -32,6 +32,15 @@ export function toAirQuality(dto: OpenMeteoAirQuality): AirQuality | null {
   return { usAqi, europeanAqi, pm25, pm10 };
 }
 
+/** The arrays of a response are parallel. A short one is a broken response, not missing weather. */
+function at<T>(values: readonly T[], index: number): T {
+  const value = values[index];
+  if (value === undefined) {
+    throw new Error(`Open-Meteo returned a short array: no value at index ${index}`);
+  }
+  return value;
+}
+
 export function toSnapshot(dto: OpenMeteoForecast, airQuality: AirQuality | null): WeatherSnapshot {
   const { current, hourly, daily, minutely_15: minutely } = dto;
   return {
@@ -49,32 +58,36 @@ export function toSnapshot(dto: OpenMeteoForecast, airQuality: AirQuality | null
     },
     hourly: hourly.time.map((time, i) => ({
       time: time * 1000,
-      temperatureC: hourly.temperature_2m[i],
-      apparentC: hourly.apparent_temperature[i],
-      humidityPct: hourly.relative_humidity_2m[i],
-      windKph: hourly.wind_speed_10m[i],
-      uvIndex: hourly.uv_index[i] ?? 0,
-      condition: conditionFromWmo(hourly.weather_code[i]),
-      precipProbabilityPct: hourly.precipitation_probability[i] ?? 0,
+      temperatureC: at(hourly.temperature_2m, i),
+      apparentC: at(hourly.apparent_temperature, i),
+      humidityPct: at(hourly.relative_humidity_2m, i),
+      windKph: at(hourly.wind_speed_10m, i),
+      uvIndex: at(hourly.uv_index, i) ?? 0,
+      condition: conditionFromWmo(at(hourly.weather_code, i)),
+      precipProbabilityPct: at(hourly.precipitation_probability, i) ?? 0,
     })),
     daily: daily.time.map((time, i) => ({
       time: time * 1000,
-      minC: daily.temperature_2m_min[i],
-      maxC: daily.temperature_2m_max[i],
-      sunrise: daily.sunrise[i] * 1000,
-      sunset: daily.sunset[i] * 1000,
-      condition: conditionFromWmo(daily.weather_code[i]),
-      precipProbabilityPct: daily.precipitation_probability_max[i] ?? 0,
+      minC: at(daily.temperature_2m_min, i),
+      maxC: at(daily.temperature_2m_max, i),
+      sunrise: at(daily.sunrise, i) * 1000,
+      sunset: at(daily.sunset, i) * 1000,
+      condition: conditionFromWmo(at(daily.weather_code, i)),
+      precipProbabilityPct: at(daily.precipitation_probability_max, i) ?? 0,
     })),
     nowcast: minutely.time.map((time, i) => ({
       time: time * 1000,
-      precipMm: minutely.precipitation[i] ?? 0,
+      precipMm: at(minutely.precipitation, i) ?? 0,
     })),
     airQuality,
   };
 }
 
-export async function getJson(endpoint: string, params: Record<string, string>, signal?: AbortSignal) {
+export async function getJson(
+  endpoint: string,
+  params: Record<string, string>,
+  signal?: AbortSignal,
+) {
   const response = await fetch(`${endpoint}?${new URLSearchParams(params)}`, { signal });
   if (!response.ok) {
     throw new Error(`Open-Meteo request failed: HTTP ${response.status}`);
@@ -82,7 +95,10 @@ export async function getJson(endpoint: string, params: Record<string, string>, 
   return response.json();
 }
 
-async function getAirQuality(location: GeoLocation, signal?: AbortSignal): Promise<AirQuality | null> {
+async function getAirQuality(
+  location: GeoLocation,
+  signal?: AbortSignal,
+): Promise<AirQuality | null> {
   const json = await getJson(
     AIR_QUALITY_ENDPOINT,
     {

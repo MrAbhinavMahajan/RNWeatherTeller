@@ -1,0 +1,7 @@
+.expo/
+android/
+assets/
+dist/
+ios/
+yarn.lock
+AGENTS.md

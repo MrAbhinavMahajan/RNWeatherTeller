@@ -1,7 +1,16 @@
-import type { ConditionKind } from '@/core/domain/weather';
-import type { SkyPhase } from '@/core/engines/sun';
+import type { ConditionKind } from '@core/domain/weather';
+import type { SkyPhase } from '@core/engines/sun';
 
-import { contrastFor, contrastRatio, mixRgb, parseHex, SCRIM_RGB, skyStops, TEXT_RGB, WCAG_AA } from '../atmosphere';
+import {
+  contrastFor,
+  contrastRatio,
+  mixRgb,
+  parseHex,
+  SCRIM_RGB,
+  skyStops,
+  TEXT_RGB,
+  WCAG_AA,
+} from '../atmosphere';
 
 const CONDITIONS: ConditionKind[] = [
   'clear',
@@ -40,6 +49,9 @@ describe('contrastFor', () => {
     expect(contrastFor(...skyStops('overcast', 'day')).polarity).toBe('dark');
     expect(contrastFor(...skyStops('snow', 'day')).polarity).toBe('dark');
     expect(contrastFor(...skyStops('thunderstorm', 'day')).polarity).toBe('light');
-    expect(contrastFor(...skyStops('clear', 'night'))).toEqual({ polarity: 'light', scrimAlpha: 0 });
+    expect(contrastFor(...skyStops('clear', 'night'))).toEqual({
+      polarity: 'light',
+      scrimAlpha: 0,
+    });
   });
 });

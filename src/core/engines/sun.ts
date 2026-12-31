@@ -1,4 +1,4 @@
-import type { DailyPoint } from '@/core/domain/weather';
+import type { DailyPoint } from '@core/domain/weather';
 
 export type SkyPhase = 'day' | 'twilight' | 'night';
 

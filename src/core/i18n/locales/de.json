@@ -1,0 +1,203 @@
+{
+  "common": {
+    "now": "Jetzt",
+    "today": "Heute",
+    "tryAgain": "Erneut versuchen",
+    "cancel": "Abbrechen"
+  },
+  "status": {
+    "loading": "Wetter wird geladen …",
+    "unavailable": "Wetterdaten sind nicht verfügbar."
+  },
+  "hero": {
+    "updated": "Aktualisiert: {{time}}",
+    "highLow": "Max. {{high}}° · Min. {{low}}°",
+    "vsYesterday": "Im Vergleich zu gestern: {{delta}}",
+    "openCities": "{{city}}. Städteliste öffnen.",
+    "settings": "Einstellungen"
+  },
+  "feel": {
+    "freezing": "Eiskalt",
+    "cold": "Kalt",
+    "cool": "Kühl",
+    "mild": "Mild",
+    "warm": "Warm",
+    "hot": "Heiß"
+  },
+  "sky": {
+    "clear": "klar",
+    "partlyCloudy": "teilweise bewölkt",
+    "overcast": "bedeckt",
+    "fog": "neblig",
+    "drizzle": "nieselig",
+    "rain": "regnerisch",
+    "snow": "verschneit",
+    "thunderstorm": "gewittrig"
+  },
+  "summary": {
+    "thunderstormNow": "Gerade Gewitter. Bleib drinnen.",
+    "thunderstormAt": "Gewitter gegen {{time}}. Plane, dann drinnen zu sein.",
+    "dangerousWind": "Gefährlicher Wind. Sichere lose Gegenstände.",
+    "snowNow": "{{feel}} und verschneit. Trag warme, wasserdichte Kleidung.",
+    "rainNow": "{{feel}} und {{sky}}. Nimm einen Regenschirm mit.",
+    "rainSoon": "{{feel}} und {{sky}}. Gegen {{time}} wahrscheinlich Regen – nimm eine leichte Regenjacke mit.",
+    "veryHot": "Sehr heiß. Bleib im Schatten und trink Wasser.",
+    "uvHigh": "{{feel}} und {{sky}}. Die UV-Belastung ist sehr hoch – nutze Sonnenschutz.",
+    "freezing": "Eiskalt. Zieh dich warm an.",
+    "windy": "{{feel}} und windig. Eine Windjacke hilft.",
+    "breezy": "{{feel}} und leicht windig.",
+    "calm": "{{feel}} und {{sky}}."
+  },
+  "delta": {
+    "same": "Wie gestern",
+    "warmer_one": "{{count}}° wärmer",
+    "warmer_other": "{{count}}° wärmer",
+    "cooler_one": "{{count}}° kühler",
+    "cooler_other": "{{count}}° kühler",
+    "muchMoreHumid": "viel feuchter",
+    "moreHumid": "feuchter",
+    "lessHumid": "trockener",
+    "muchLessHumid": "viel trockener",
+    "withHumidity": "{{temperature}}, {{humidity}}"
+  },
+  "rain": {
+    "title": "Nächste Stunde",
+    "none": "Kein Regen in der nächsten Stunde.",
+    "allHour": "Regen während der nächsten Stunde.",
+    "startsIn_one": "Regen beginnt in {{count}} Minute.",
+    "startsIn_other": "Regen beginnt in {{count}} Minuten.",
+    "stopsIn_one": "Regen endet in {{count}} Minute.",
+    "stopsIn_other": "Regen endet in {{count}} Minuten."
+  },
+  "aqi": {
+    "title": {
+      "us_epa": "US-Luftindex",
+      "eu_eaqi": "EU-Luftindex",
+      "in_naqi": "Indischer Luftindex"
+    },
+    "pm25": "PM2.5 {{value}} µg/m³",
+    "band": {
+      "good": "Gut",
+      "fair": "Ordentlich",
+      "satisfactory": "Zufriedenstellend",
+      "moderate": "Mäßig",
+      "sensitive": "Ungesund für empfindliche Personen",
+      "unhealthy": "Ungesund",
+      "veryUnhealthy": "Sehr ungesund",
+      "hazardous": "Gefährlich",
+      "poor": "Schlecht",
+      "veryPoor": "Sehr schlecht",
+      "extremelyPoor": "Extrem schlecht",
+      "severe": "Schwerwiegend"
+    }
+  },
+  "uv": {
+    "title": "UV-Index",
+    "low": "Niedrig",
+    "moderate": "Mäßig",
+    "high": "Hoch",
+    "veryHigh": "Sehr hoch",
+    "extreme": "Extrem"
+  },
+  "sun": {
+    "title": "Sonne",
+    "rise": "Aufgang {{time}}",
+    "set": "Untergang {{time}}",
+    "goldenNow": "Jetzt goldene Stunde",
+    "goldenInMinutes_one": "Goldene Stunde in {{count}} Minute",
+    "goldenInMinutes_other": "Goldene Stunde in {{count}} Minuten",
+    "goldenInHours_one": "Goldene Stunde in etwa {{count}} Stunde",
+    "goldenInHours_other": "Goldene Stunde in etwa {{count}} Stunden"
+  },
+  "wind": {
+    "title": "Wind",
+    "from": "{{unit}} aus {{direction}}",
+    "unit": { "kmh": "km/h", "mph": "mph", "ms": "m/s", "kn": "kn" },
+    "direction": {
+      "N": "Nord",
+      "NE": "Nordost",
+      "E": "Ost",
+      "SE": "Südost",
+      "S": "Süd",
+      "SW": "Südwest",
+      "W": "West",
+      "NW": "Nordwest"
+    }
+  },
+  "week": { "title": "7 Tage" },
+  "scrubber": { "label": "24-Stunden-Vorhersage. Zum Ansehen einer Stunde ziehen." },
+  "cities": {
+    "search": "Stadt suchen",
+    "useMyLocation": "Meinen Standort verwenden",
+    "finding": "Dein Standort wird ermittelt …",
+    "permissionOff": "Der Standortzugriff ist deaktiviert. Aktiviere ihn in den Einstellungen.",
+    "locationUnavailable": "Dein Standort ist nicht verfügbar.",
+    "searchUnavailable": "Die Suche ist nicht verfügbar.",
+    "noResult": "Keine Stadt gefunden.",
+    "moveUp": "{{city}} nach oben verschieben",
+    "moveDown": "{{city}} nach unten verschieben",
+    "delete": "{{city}} löschen",
+    "currentLocation": "Aktueller Standort",
+    "myLocation": "Mein Standort"
+  },
+  "settings": {
+    "language": "Sprache",
+    "systemLanguage": "Systemsprache",
+    "units": "Einheiten",
+    "temperature": "Temperatur",
+    "auto": "Auto",
+    "windSpeed": "Windgeschwindigkeit",
+    "timeFormat": "Uhrzeit",
+    "system": "System",
+    "h12": "12 Std.",
+    "h24": "24 Std.",
+    "airQuality": "Luftqualität",
+    "aqiStandard": "Luftqualitätsindex",
+    "aqi": {
+      "auto": "Automatisch (nach Region)",
+      "us_epa": "US EPA",
+      "in_naqi": "Indien NAQI",
+      "eu_eaqi": "EU EAQI"
+    },
+    "aqiHint": "Der indische Wert ist eine Schätzung nur aus PM2.5 und PM10.",
+    "personal": "Persönlich",
+    "lens": "Lifestyle-Ansicht",
+    "lensOption": {
+      "general": "Allgemein",
+      "runner": "Laufen",
+      "commuter": "Pendeln",
+      "photographer": "Foto"
+    },
+    "lensHint": "Zeigt die Karten für deine Aktivität zuerst.",
+    "haptics": "Haptisches Feedback",
+    "on": "Ein",
+    "off": "Aus",
+    "data": "Daten",
+    "clearCache": "Vorhersage-Cache leeren",
+    "cacheCleared": "Vorhersage-Cache geleert",
+    "locationPermission": "Standortzugriff",
+    "permission": {
+      "granted": "Erlaubt",
+      "denied": "Nicht erlaubt",
+      "undetermined": "Nicht gefragt"
+    },
+    "reloadTitle": "Layoutrichtung ändern?",
+    "reloadNow": "Aether wird neu geladen, um diese Sprache in der richtigen Richtung anzuzeigen.",
+    "reload": "Neu laden",
+    "suggestedLanguage": "Vorschlag für deinen Standort",
+    "allLanguages": "Alle Sprachen",
+    "regionFormat": "Regionales Format"
+  },
+  "languageName": {
+    "en": "Englisch",
+    "hi": "Hindi",
+    "kn": "Kannada",
+    "de": "Deutsch",
+    "ar": "Arabisch"
+  },
+  "suggestion": {
+    "viewIn": "Auf Deutsch anzeigen?",
+    "switchTo": "Zu {{language}} wechseln",
+    "dismiss": "Vorschlag schließen"
+  }
+}

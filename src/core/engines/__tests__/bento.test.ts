@@ -4,34 +4,71 @@ import { describeNowcast } from '../rainNowcast';
 import { aqiReading, cardinalDirection, indiaAqi, uvReading } from '../scales';
 import { msToGoldenHour, sunEvents } from '../sun';
 
-const nowcast = (...mm: number[]) => mm.map((precipMm, i) => ({ time: NOON + i * 15 * 60_000, precipMm }));
+const nowcast = (...mm: number[]) =>
+  mm.map((precipMm, i) => ({ time: NOON + i * 15 * 60_000, precipMm }));
 const daily = [dayAt(-1), dayAt(0), dayAt(1)];
 
 describe('describeNowcast', () => {
   it('returns a key, and the minutes as a count for the plural form', () => {
     expect(describeNowcast(nowcast(0, 0, 0, 0))).toEqual({ key: 'rain.none', active: false });
-    expect(describeNowcast(nowcast(0, 0.05, 0.6, 1))).toEqual({ key: 'rain.startsIn', count: 30, active: true });
-    expect(describeNowcast(nowcast(0.4, 0.2, 0, 0))).toEqual({ key: 'rain.stopsIn', count: 30, active: true });
-    expect(describeNowcast(nowcast(0.4, 0.2, 0.3, 1))).toEqual({ key: 'rain.allHour', active: true });
+    expect(describeNowcast(nowcast(0, 0.05, 0.6, 1))).toEqual({
+      key: 'rain.startsIn',
+      count: 30,
+      active: true,
+    });
+    expect(describeNowcast(nowcast(0.4, 0.2, 0, 0))).toEqual({
+      key: 'rain.stopsIn',
+      count: 30,
+      active: true,
+    });
+    expect(describeNowcast(nowcast(0.4, 0.2, 0.3, 1))).toEqual({
+      key: 'rain.allHour',
+      active: true,
+    });
   });
 });
 
 describe('scales', () => {
-  const air = (usAqi: number, europeanAqi = 0, pm25 = 0, pm10 = 0) => ({ usAqi, europeanAqi, pm25, pm10 });
+  const air = (usAqi: number, europeanAqi = 0, pm25 = 0, pm10 = 0) => ({
+    usAqi,
+    europeanAqi,
+    pm25,
+    pm10,
+  });
 
   it('maps the US AQI band edges', () => {
-    expect(aqiReading(air(50), 'us_epa')).toEqual({ value: 50, band: 'aqi.band.good', elevated: false });
-    expect(aqiReading(air(100), 'us_epa')).toMatchObject({ band: 'aqi.band.moderate', elevated: false });
-    expect(aqiReading(air(101), 'us_epa')).toMatchObject({ band: 'aqi.band.sensitive', elevated: true });
+    expect(aqiReading(air(50), 'us_epa')).toEqual({
+      value: 50,
+      band: 'aqi.band.good',
+      elevated: false,
+    });
+    expect(aqiReading(air(100), 'us_epa')).toMatchObject({
+      band: 'aqi.band.moderate',
+      elevated: false,
+    });
+    expect(aqiReading(air(101), 'us_epa')).toMatchObject({
+      band: 'aqi.band.sensitive',
+      elevated: true,
+    });
     expect(aqiReading(air(200), 'us_epa').band).toBe('aqi.band.unhealthy');
     expect(aqiReading(air(300), 'us_epa').band).toBe('aqi.band.veryUnhealthy');
     expect(aqiReading(air(301), 'us_epa').band).toBe('aqi.band.hazardous');
   });
 
   it('maps the EU AQI band edges', () => {
-    expect(aqiReading(air(0, 20), 'eu_eaqi')).toMatchObject({ value: 20, band: 'aqi.band.good', elevated: false });
-    expect(aqiReading(air(0, 60), 'eu_eaqi')).toMatchObject({ band: 'aqi.band.moderate', elevated: false });
-    expect(aqiReading(air(0, 61), 'eu_eaqi')).toMatchObject({ band: 'aqi.band.poor', elevated: true });
+    expect(aqiReading(air(0, 20), 'eu_eaqi')).toMatchObject({
+      value: 20,
+      band: 'aqi.band.good',
+      elevated: false,
+    });
+    expect(aqiReading(air(0, 60), 'eu_eaqi')).toMatchObject({
+      band: 'aqi.band.moderate',
+      elevated: false,
+    });
+    expect(aqiReading(air(0, 61), 'eu_eaqi')).toMatchObject({
+      band: 'aqi.band.poor',
+      elevated: true,
+    });
     expect(aqiReading(air(0, 101), 'eu_eaqi').band).toBe('aqi.band.extremelyPoor');
   });
 
@@ -42,9 +79,20 @@ describe('scales', () => {
 
   it('uses the higher India sub-index and stops at 500', () => {
     // PM2.5 of 30 gives 50. PM10 of 250 gives 200.
-    expect(aqiReading(air(0, 0, 30, 250), 'in_naqi')).toEqual({ value: 200, band: 'aqi.band.moderate', elevated: false });
-    expect(aqiReading(air(0, 0, 100, 0), 'in_naqi')).toEqual({ value: 233, band: 'aqi.band.poor', elevated: true });
-    expect(aqiReading(air(0, 0, 900, 0), 'in_naqi')).toMatchObject({ value: 500, band: 'aqi.band.severe' });
+    expect(aqiReading(air(0, 0, 30, 250), 'in_naqi')).toEqual({
+      value: 200,
+      band: 'aqi.band.moderate',
+      elevated: false,
+    });
+    expect(aqiReading(air(0, 0, 100, 0), 'in_naqi')).toEqual({
+      value: 233,
+      band: 'aqi.band.poor',
+      elevated: true,
+    });
+    expect(aqiReading(air(0, 0, 900, 0), 'in_naqi')).toMatchObject({
+      value: 500,
+      band: 'aqi.band.severe',
+    });
   });
 
   it('maps the UV band edges', () => {
@@ -82,7 +130,13 @@ describe('msToGoldenHour', () => {
 
 describe('rankBentoCards', () => {
   it('uses the calm order and omits air quality when there is no data', () => {
-    expect(rankBentoCards({ ...snapshotWith(), daily }, 'general', 'us_epa')).toEqual(['sevenDay', 'sun', 'wind', 'uv', 'rain']);
+    expect(rankBentoCards({ ...snapshotWith(), daily }, 'general', 'us_epa')).toEqual([
+      'sevenDay',
+      'sun',
+      'wind',
+      'uv',
+      'rain',
+    ]);
   });
 
   it('moves approaching rain to the top', () => {
@@ -96,7 +150,14 @@ describe('rankBentoCards', () => {
       daily,
       airQuality: { usAqi: 160, europeanAqi: 85, pm25: 70, pm10: 90 },
     };
-    expect(rankBentoCards(snapshot, 'general', 'us_epa')).toEqual(['airQuality', 'uv', 'sun', 'wind', 'sevenDay', 'rain']);
+    expect(rankBentoCards(snapshot, 'general', 'us_epa')).toEqual([
+      'airQuality',
+      'uv',
+      'sun',
+      'wind',
+      'sevenDay',
+      'rain',
+    ]);
   });
 
   it('lets a lens raise the cards for its activity', () => {
@@ -108,7 +169,11 @@ describe('rankBentoCards', () => {
 
   it('uses the selected AQI scale to decide if air quality is an alert', () => {
     // PM2.5 of 70 is "unhealthy" on the US scale and "moderate" on the India scale.
-    const snapshot = { ...snapshotWith(), daily, airQuality: { usAqi: 160, europeanAqi: 85, pm25: 70, pm10: 90 } };
+    const snapshot = {
+      ...snapshotWith(),
+      daily,
+      airQuality: { usAqi: 160, europeanAqi: 85, pm25: 70, pm10: 90 },
+    };
     expect(rankBentoCards(snapshot, 'general', 'us_epa')[0]).toBe('airQuality');
     expect(rankBentoCards(snapshot, 'general', 'in_naqi')[0]).toBe('sevenDay');
   });

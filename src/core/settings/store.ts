@@ -1,13 +1,15 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { DEFAULT_SETTINGS, type Settings } from '@/core/domain/settings';
-import { kvStorage } from '@/core/storage/kv';
+import { DEFAULT_SETTINGS, type Settings } from '@core/domain/settings';
+import { kvStorage } from '@core/storage/kv';
 
 interface SettingsStore extends Settings {
   update: (change: Partial<Settings>) => void;
   updateUnits: (change: Partial<Settings['units']>) => void;
   updateAtmosphere: (change: Partial<Settings['atmosphere']>) => void;
+  /** Permanent: the language suggestion does not show again in this ISO 3166-2 region. */
+  dismissRegion: (regionCode: string) => void;
 }
 
 export const useSettingsStore = create<SettingsStore>()(
@@ -16,7 +18,10 @@ export const useSettingsStore = create<SettingsStore>()(
       ...DEFAULT_SETTINGS,
       update: (change) => set(change),
       updateUnits: (change) => set((state) => ({ units: { ...state.units, ...change } })),
-      updateAtmosphere: (change) => set((state) => ({ atmosphere: { ...state.atmosphere, ...change } })),
+      updateAtmosphere: (change) =>
+        set((state) => ({ atmosphere: { ...state.atmosphere, ...change } })),
+      dismissRegion: (regionCode) =>
+        set((state) => ({ dismissedRegions: [...state.dismissedRegions, regionCode] })),
     }),
     { name: 'settings', storage: createJSONStorage(() => kvStorage) },
   ),

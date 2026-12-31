@@ -9,13 +9,27 @@ describe('sunStateAt', () => {
   });
 
   it('reports twilight on each side of sunset', () => {
-    expect(sunStateAt(NOON + 5.5 * HOUR, events, true)).toMatchObject({ phase: 'twilight', body: 'sun' });
-    expect(sunStateAt(NOON + 6.5 * HOUR, events, false)).toMatchObject({ phase: 'twilight', body: 'moon' });
+    expect(sunStateAt(NOON + 5.5 * HOUR, events, true)).toMatchObject({
+      phase: 'twilight',
+      body: 'sun',
+    });
+    expect(sunStateAt(NOON + 6.5 * HOUR, events, false)).toMatchObject({
+      phase: 'twilight',
+      body: 'moon',
+    });
   });
 
   it('tracks the moon across midnight', () => {
-    expect(sunStateAt(NOON + 12 * HOUR, events, false)).toEqual({ phase: 'night', body: 'moon', progress: 0.5 });
-    expect(sunStateAt(NOON - 9 * HOUR, events, false)).toMatchObject({ phase: 'night', body: 'moon', progress: 0.75 });
+    expect(sunStateAt(NOON + 12 * HOUR, events, false)).toEqual({
+      phase: 'night',
+      body: 'moon',
+      progress: 0.5,
+    });
+    expect(sunStateAt(NOON - 9 * HOUR, events, false)).toMatchObject({
+      phase: 'night',
+      body: 'moon',
+      progress: 0.75,
+    });
   });
 
   it('falls back to the provider flag when no sunrise or sunset brackets now', () => {

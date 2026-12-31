@@ -1,9 +1,16 @@
-import { Canvas, Circle, Fill, LinearGradient, RadialGradient, vec } from '@shopify/react-native-skia';
+import {
+  Canvas,
+  Circle,
+  Fill,
+  LinearGradient,
+  RadialGradient,
+  vec,
+} from '@shopify/react-native-skia';
 import { StyleSheet, useWindowDimensions } from 'react-native';
 import { useDerivedValue, type SharedValue } from 'react-native-reanimated';
 
-import type { SkySample } from '@/core/engines/skyTimeline';
-import { SCRIM_RGB, type Rgb } from '@/core/theme/atmosphere';
+import type { SkySample } from '@core/engines/skyTimeline';
+import { SCRIM_RGB, type Rgb } from '@core/theme/atmosphere';
 
 const BODY_COLOR = { sun: '#FFF4D6', moon: '#E8ECF5' } as const;
 const DISC_RADIUS = 20;
@@ -18,7 +25,10 @@ function toSkiaColor(rgb: Rgb): number[] {
 export function SkyCanvas({ sky }: { sky: SharedValue<SkySample> }) {
   const { width, height } = useWindowDimensions();
 
-  const gradient = useDerivedValue(() => [toSkiaColor(sky.get().top), toSkiaColor(sky.get().bottom)]);
+  const gradient = useDerivedValue(() => [
+    toSkiaColor(sky.get().top),
+    toSkiaColor(sky.get().bottom),
+  ]);
   // The arc stays in the band between the city name and the temperature.
   const body = useDerivedValue(() => {
     const { progress } = sky.get().sun;

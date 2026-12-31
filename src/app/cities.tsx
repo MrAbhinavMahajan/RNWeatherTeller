@@ -1,1 +1,1 @@
-export { CitySheet as default } from '@/features/locations/CitySheet';
+export { CitySheet as default } from '@features/locations/CitySheet';

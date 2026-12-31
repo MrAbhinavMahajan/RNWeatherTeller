@@ -1,4 +1,4 @@
-import type { GeoLocation } from '@/core/domain/weather';
+import type { GeoLocation } from '@core/domain/weather';
 
 import type { GeocodingProvider } from '../ports';
 import { openMeteoGeocodingSchema, type OpenMeteoGeocoding } from '../schemas';

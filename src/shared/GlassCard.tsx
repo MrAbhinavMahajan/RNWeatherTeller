@@ -2,8 +2,8 @@ import { BlurView } from 'expo-blur';
 import type { ReactNode } from 'react';
 import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import type { Polarity } from '@/core/theme/atmosphere';
-import { radius } from '@/core/theme/tokens';
+import type { Polarity } from '@core/theme/atmosphere';
+import { radius } from '@core/theme/tokens';
 
 interface GlassCardProps {
   polarity: Polarity;

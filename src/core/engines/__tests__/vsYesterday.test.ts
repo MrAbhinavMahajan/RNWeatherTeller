@@ -33,7 +33,10 @@ describe('compareToYesterday', () => {
 
   it('reports the difference in Fahrenheit degrees, with no 32° offset', () => {
     const snapshot = snapshotWith({ temperatureC: 20 }, [hourAt(-24, { temperatureC: 25 })]);
-    expect(compareToYesterday(snapshot, 'f')?.temperature).toEqual({ key: 'delta.cooler', count: 9 });
+    expect(compareToYesterday(snapshot, 'f')?.temperature).toEqual({
+      key: 'delta.cooler',
+      count: 9,
+    });
   });
 
   it('returns null when yesterday has no matching hour', () => {

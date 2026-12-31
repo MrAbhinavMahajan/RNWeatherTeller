@@ -5,12 +5,12 @@ import { Stack } from 'expo-router';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { resolveSettings } from '@/core/engines/resolveSettings';
-import { initI18n } from '@/core/i18n';
-import { kvStorage } from '@/core/storage/kv';
-import { deviceLocale } from '@/features/settings/device';
-import { useLanguageSync } from '@/features/settings/language';
-import { useSettingsStore } from '@/features/settings/store';
+import { initI18n } from '@core/i18n';
+import { resolveUiLanguage } from '@core/i18n/resolver';
+import { kvStorage } from '@core/storage/kv';
+import { deviceLocale } from '@core/settings/device';
+import { useLanguageSync } from '@core/settings/language';
+import { useSettingsStore } from '@core/settings/store';
 
 export { ErrorBoundary } from 'expo-router';
 
@@ -27,12 +27,13 @@ const persistOptions = {
   buster: CACHE_VERSION,
   // City searches stay in memory only.
   dehydrateOptions: {
-    shouldDehydrateQuery: (query: Query) => query.queryKey[0] === 'weather' && defaultShouldDehydrateQuery(query),
+    shouldDehydrateQuery: (query: Query) =>
+      query.queryKey[0] === 'weather' && defaultShouldDehydrateQuery(query),
   },
 };
 
 // The settings store reads MMKV synchronously, so the first render is in the correct language.
-initI18n(resolveSettings(useSettingsStore.getState(), deviceLocale()).language);
+initI18n(resolveUiLanguage(useSettingsStore.getState().language, deviceLocale().languageCodes));
 
 export default function RootLayout() {
   useLanguageSync();
@@ -44,11 +45,19 @@ export default function RootLayout() {
           <Stack.Screen name="index" />
           <Stack.Screen
             name="cities"
-            options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true }}
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+            }}
           />
           <Stack.Screen
             name="settings"
-            options={{ presentation: 'formSheet', sheetAllowedDetents: [0.75, 1], sheetGrabberVisible: true }}
+            options={{
+              presentation: 'formSheet',
+              sheetAllowedDetents: [0.75, 1],
+              sheetGrabberVisible: true,
+            }}
           />
         </Stack>
       </PersistQueryClientProvider>

@@ -1,4 +1,4 @@
-import type { NowcastPoint } from '@/core/domain/weather';
+import type { NowcastPoint } from '@core/domain/weather';
 
 const STEP_MINUTES = 15;
 const WET_MM = 0.1;

@@ -1,34 +1,32 @@
 // i18next needs `Intl.PluralRules`. This adds it only where the JS engine does not have it.
 import 'intl-pluralrules';
 
-import i18n, { use as registerPlugin } from 'i18next';
+import i18n, { changeLanguage, use as registerPlugin } from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
-import type { Language } from '@/core/domain/settings';
+import type { UiLanguage } from '@core/domain/settings';
 
-import ar from './locales/ar.json';
-import en from './locales/en.json';
-import hi from './locales/hi.json';
+import { ensureLanguage } from './loader';
+import en from './locales/en';
 
-/** English is the reference. `satisfies` fails the build when a language lacks a key. */
-export const resources = {
-  en: { translation: en },
-  hi: { translation: hi },
-  ar: { translation: ar },
-} satisfies Record<Language, { translation: typeof en }>;
-
-/** Synchronous: the dictionaries are in the bundle, so the first render has text. */
-export function initI18n(language: Language): typeof i18n {
+/** Synchronous, so the first render has text in the correct language. */
+export function initI18n(language: UiLanguage): typeof i18n {
   if (!i18n.isInitialized) {
     void registerPlugin(initReactI18next).init({
-      resources,
-      lng: language,
+      resources: { en: { translation: en } },
+      lng: 'en',
       fallbackLng: 'en',
       initAsync: false,
       interpolation: { escapeValue: false },
     });
   }
+  setUiLanguage(language);
   return i18n;
+}
+
+export function setUiLanguage(language: UiLanguage): void {
+  ensureLanguage(language);
+  void changeLanguage(language);
 }
 
 export { i18n };

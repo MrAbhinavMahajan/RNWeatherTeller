@@ -1,5 +1,5 @@
-import type { AqiStandard, LifestyleLens } from '@/core/domain/settings';
-import type { WeatherSnapshot } from '@/core/domain/weather';
+import type { AqiStandard, LifestyleLens } from '@core/domain/settings';
+import type { WeatherSnapshot } from '@core/domain/weather';
 
 import { describeNowcast } from './rainNowcast';
 import { aqiReading, uvReading } from './scales';

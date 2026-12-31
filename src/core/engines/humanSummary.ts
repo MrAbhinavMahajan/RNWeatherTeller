@@ -1,10 +1,9 @@
-import type { ConditionKind, WeatherSnapshot } from '@/core/domain/weather';
+import type { ConditionKind, WeatherSnapshot } from '@core/domain/weather';
 
 import { hoursBetween } from './timezone';
 
-export type SummaryPriority = 'severe' | 'rain' | 'heat' | 'wind' | 'pleasant';
-export type FeelKey = `feel.${'freezing' | 'cold' | 'cool' | 'mild' | 'warm' | 'hot'}`;
-export type SkyKey = `sky.${ConditionKind}`;
+type FeelKey = `feel.${'freezing' | 'cold' | 'cool' | 'mild' | 'warm' | 'hot'}`;
+type SkyKey = `sky.${ConditionKind}`;
 
 /**
  * A translation key with its raw parameters. This engine holds no user text.
@@ -44,14 +43,18 @@ export function buildHumanSummary(snapshot: WeatherSnapshot): HumanSummary {
   const feel = feelOf(current.apparentC);
   const sky: SkyKey = `sky.${current.condition}`;
 
-  if (current.condition === 'thunderstorm') return { priority: 'severe', key: 'summary.thunderstormNow' };
+  if (current.condition === 'thunderstorm')
+    return { priority: 'severe', key: 'summary.thunderstormNow' };
   const storm = upcoming.find((point) => point.condition === 'thunderstorm');
   if (storm) return { priority: 'severe', key: 'summary.thunderstormAt', time: storm.time };
   if (current.windKph >= 70) return { priority: 'severe', key: 'summary.dangerousWind' };
 
   if (current.condition === 'snow') return { priority: 'rain', key: 'summary.snowNow', feel };
-  if (WET.includes(current.condition)) return { priority: 'rain', key: 'summary.rainNow', feel, sky };
-  const rain = upcoming.find((point) => point.precipProbabilityPct >= 50 || WET.includes(point.condition));
+  if (WET.includes(current.condition))
+    return { priority: 'rain', key: 'summary.rainNow', feel, sky };
+  const rain = upcoming.find(
+    (point) => point.precipProbabilityPct >= 50 || WET.includes(point.condition),
+  );
   if (rain) return { priority: 'rain', key: 'summary.rainSoon', feel, sky, time: rain.time };
 
   if (current.apparentC >= 35) return { priority: 'heat', key: 'summary.veryHot' };

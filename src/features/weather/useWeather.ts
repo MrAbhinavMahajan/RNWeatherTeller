@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { weatherProvider } from '@/core/api/provider';
-import type { GeoLocation } from '@/core/domain/weather';
+import { weatherProvider } from '@core/api/provider';
+import type { GeoLocation } from '@core/domain/weather';
 
 const TEN_MINUTES = 10 * 60_000;
 

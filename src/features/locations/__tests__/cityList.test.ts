@@ -1,6 +1,6 @@
-import { toLocations } from '@/core/api/adapters/openMeteoGeocoding';
-import { openMeteoGeocodingSchema } from '@/core/api/schemas';
-import type { GeoLocation } from '@/core/domain/weather';
+import { toLocations } from '@core/api/adapters/openMeteoGeocoding';
+import { openMeteoGeocodingSchema } from '@core/api/schemas';
+import type { GeoLocation } from '@core/domain/weather';
 
 import { addCity, moveCity, removeCity, type CityList } from '../cityList';
 
@@ -56,12 +56,25 @@ describe('Open-Meteo geocoding adapter', () => {
   it('maps results and joins the region and country that are present', () => {
     const dto = openMeteoGeocodingSchema.parse({
       results: [
-        { id: 2657896, name: 'Zürich', latitude: 47.37, longitude: 8.55, admin1: 'Zurich', country: 'Switzerland' },
+        {
+          id: 2657896,
+          name: 'Zürich',
+          latitude: 47.37,
+          longitude: 8.55,
+          admin1: 'Zurich',
+          country: 'Switzerland',
+        },
         { id: 7, name: 'Atlantis', latitude: 0, longitude: 0 },
       ],
     });
     expect(toLocations(dto)).toEqual([
-      { id: '2657896', name: 'Zürich', detail: 'Zurich, Switzerland', latitude: 47.37, longitude: 8.55 },
+      {
+        id: '2657896',
+        name: 'Zürich',
+        detail: 'Zurich, Switzerland',
+        latitude: 47.37,
+        longitude: 8.55,
+      },
       { id: '7', name: 'Atlantis', detail: '', latitude: 0, longitude: 0 },
     ]);
   });

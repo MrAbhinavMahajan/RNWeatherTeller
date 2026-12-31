@@ -10,14 +10,14 @@ Drag the timeline and the next 24 hours play out: the sky changes color, the sun
 ## Run
 
 ```bash
-npm install
-npm run ios        # or: npm run android
+yarn install
+yarn ios            # or: yarn android
 ```
 
 This compiles a development build. Expo Go does not work, because Skia and MMKV are native modules. No API key is needed.
 
 ```bash
-npm run verify     # typecheck, lint, tests
+yarn verify         # typecheck, lint, dead code, tests
 ```
 
 ## How it works
@@ -26,7 +26,9 @@ npm run verify     # typecheck, lint, tests
 
 **Text stays readable on every sky.** Each frame picks light or dark text and the thinnest scrim that reaches a 4.5:1 contrast ratio. Tests check it across the full 24 hours.
 
-**Engines return keys, not sentences.** `humanSummary` returns `summary.rainSoon` and a timestamp. The UI turns that into English, Hindi, or Arabic, in the city's own time zone.
+**Engines return keys, not sentences.** `humanSummary` returns `summary.rainSoon` and a timestamp. The UI turns that into English, Hindi, Kannada, German, or Arabic, in the city's own time zone.
+
+**Language and region are separate.** English in Bengaluru still means °C, km/h, and the India AQI. Location never switches the language. It offers the local one, and remembers a no.
 
 **Data stays metric.** Units convert at render, so switching °C to °F makes no network request.
 
@@ -41,12 +43,15 @@ src/
 │   ├── domain/    types, no dependencies
 │   ├── engines/   pure logic: summary, sun, contrast timeline, AQI, units
 │   ├── api/       ports, Zod schemas, Open-Meteo adapters
-│   ├── i18n/      en, hi, ar, with compile-time key checks
+│   ├── i18n/      dictionaries, ISO 3166-2 region map, RTL, script metrics
+│   ├── settings/  preferences store and hooks
 │   ├── storage/   MMKV
 │   └── theme/     palettes, contrast, tokens
 ├── features/      atmosphere, weather, locations, settings
 └── shared/        glass card, segmented control, option sheet
 ```
+
+Features never import each other. `app/` joins them, and lint enforces it.
 
 The UI never sees a provider's response. To change the weather source, implement `WeatherProvider` and select it in `core/api/provider.ts`.
 

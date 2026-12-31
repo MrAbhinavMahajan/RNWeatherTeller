@@ -1,12 +1,5 @@
 export type ConditionKind =
-  | 'clear'
-  | 'partlyCloudy'
-  | 'overcast'
-  | 'fog'
-  | 'drizzle'
-  | 'rain'
-  | 'snow'
-  | 'thunderstorm';
+  'clear' | 'partlyCloudy' | 'overcast' | 'fog' | 'drizzle' | 'rain' | 'snow' | 'thunderstorm';
 
 export interface GeoLocation {
   id: string;

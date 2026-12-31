@@ -1,5 +1,5 @@
-import type { ConditionKind } from '@/core/domain/weather';
-import type { SkyPhase } from '@/core/engines/sun';
+import type { ConditionKind } from '@core/domain/weather';
+import type { SkyPhase } from '@core/engines/sun';
 
 export type Rgb = readonly [number, number, number];
 /** `light` = white text on a dark sky. */
@@ -25,12 +25,36 @@ const MOOD: Record<ConditionKind, SkyMood> = {
 };
 
 const PALETTE: Record<SkyMood, Record<SkyPhase, readonly [string, string]>> = {
-  clear: { day: ['#2F7FD8', '#8EC5F4'], twilight: ['#35406B', '#F2A56B'], night: ['#070B1E', '#1B2A4E'] },
-  cloudy: { day: ['#5B8FC4', '#B9D3EA'], twilight: ['#4A4F73', '#D9A083'], night: ['#0D1226', '#2A3350'] },
-  overcast: { day: ['#AEB8C2', '#E3E7EA'], twilight: ['#6B6F7E', '#B8A9A3'], night: ['#15181F', '#333944'] },
-  rain: { day: ['#5C6B7A', '#93A1AD'], twilight: ['#474C5C', '#7E7F8C'], night: ['#0E1218', '#2A323D'] },
-  snow: { day: ['#C9D6E2', '#F2F5F8'], twilight: ['#7C86A0', '#D8CFD6'], night: ['#1A2030', '#4A546B'] },
-  storm: { day: ['#2E3440', '#5A6270'], twilight: ['#262A38', '#55505E'], night: ['#07090E', '#1E222C'] },
+  clear: {
+    day: ['#2F7FD8', '#8EC5F4'],
+    twilight: ['#35406B', '#F2A56B'],
+    night: ['#070B1E', '#1B2A4E'],
+  },
+  cloudy: {
+    day: ['#5B8FC4', '#B9D3EA'],
+    twilight: ['#4A4F73', '#D9A083'],
+    night: ['#0D1226', '#2A3350'],
+  },
+  overcast: {
+    day: ['#AEB8C2', '#E3E7EA'],
+    twilight: ['#6B6F7E', '#B8A9A3'],
+    night: ['#15181F', '#333944'],
+  },
+  rain: {
+    day: ['#5C6B7A', '#93A1AD'],
+    twilight: ['#474C5C', '#7E7F8C'],
+    night: ['#0E1218', '#2A323D'],
+  },
+  snow: {
+    day: ['#C9D6E2', '#F2F5F8'],
+    twilight: ['#7C86A0', '#D8CFD6'],
+    night: ['#1A2030', '#4A546B'],
+  },
+  storm: {
+    day: ['#2E3440', '#5A6270'],
+    twilight: ['#262A38', '#55505E'],
+    night: ['#07090E', '#1E222C'],
+  },
 };
 
 const WHITE: Rgb = [255, 255, 255];
@@ -107,5 +131,7 @@ export function contrastFor(top: Rgb, bottom: Rgb): Contrast {
   'worklet';
   const light = scrimAlphaFor('light', top, bottom);
   const dark = scrimAlphaFor('dark', top, bottom);
-  return light <= dark ? { polarity: 'light', scrimAlpha: light } : { polarity: 'dark', scrimAlpha: dark };
+  return light <= dark
+    ? { polarity: 'light', scrimAlpha: light }
+    : { polarity: 'dark', scrimAlpha: dark };
 }

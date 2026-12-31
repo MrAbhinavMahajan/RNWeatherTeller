@@ -1,4 +1,4 @@
-import type { WeatherSnapshot } from '@/core/domain/weather';
+import type { WeatherPoint, WeatherSnapshot } from '@core/domain/weather';
 import {
   contrastFor,
   mixRgb,
@@ -6,7 +6,7 @@ import {
   skyStops,
   type Contrast,
   type Rgb,
-} from '@/core/theme/atmosphere';
+} from '@core/theme/atmosphere';
 
 import { sunEvents, sunStateAt, type SunEvent, type SunState } from './sun';
 
@@ -22,7 +22,7 @@ interface SkyFrame {
 
 export interface SkyTimeline {
   /** Frame 0 is now. Each later frame is one forecast hour. */
-  frames: SkyFrame[];
+  frames: [SkyFrame, ...SkyFrame[]];
   events: SunEvent[];
   isDay: boolean;
 }
@@ -34,32 +34,30 @@ export interface SkySample extends SkyFrame, Contrast {
 export function buildSkyTimeline(snapshot: WeatherSnapshot): SkyTimeline {
   const { current, hourly, daily } = snapshot;
   const events = sunEvents(daily);
-  const points = [current, ...hourly.filter((point) => point.time > current.time).slice(0, SCRUB_HOURS)];
+  const later = hourly.filter((point) => point.time > current.time).slice(0, SCRUB_HOURS);
 
-  return {
-    events,
-    isDay: current.isDay,
-    frames: points.map((point) => {
-      const [top, bottom] = skyStops(point.condition, sunStateAt(point.time, events, current.isDay).phase);
-      return {
-        time: point.time,
-        temperatureC: point.temperatureC,
-        top,
-        bottom,
-        bodyOpacity: showsCelestialBody(point.condition) ? 1 : 0,
-      };
-    }),
+  const toFrame = (point: WeatherPoint): SkyFrame => {
+    const { phase } = sunStateAt(point.time, events, current.isDay);
+    const [top, bottom] = skyStops(point.condition, phase);
+    return {
+      time: point.time,
+      temperatureC: point.temperatureC,
+      top,
+      bottom,
+      bodyOpacity: showsCelestialBody(point.condition) ? 1 : 0,
+    };
   };
+
+  return { events, isDay: current.isDay, frames: [toFrame(current), ...later.map(toFrame)] };
 }
 
 /** `index` is a position in `frames`. A fraction blends two adjacent frames. */
 export function sampleSky(timeline: SkyTimeline, index: number): SkySample {
   'worklet';
   const { frames } = timeline;
-  const last = frames.length - 1;
-  const position = Math.min(Math.max(index, 0), last);
-  const from = frames[Math.floor(position)];
-  const to = frames[Math.min(Math.floor(position) + 1, last)];
+  const position = Math.min(Math.max(index, 0), frames.length - 1);
+  const from = frames[Math.floor(position)] ?? frames[0];
+  const to = frames[Math.floor(position) + 1] ?? from;
   const amount = position - Math.floor(position);
   const lerp = (a: number, b: number) => a + (b - a) * amount;
 

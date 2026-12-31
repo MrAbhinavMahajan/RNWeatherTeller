@@ -11,11 +11,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { formatHour } from '@/core/engines/formatters';
-import type { SkyTimeline } from '@/core/engines/skyTimeline';
-import { spacing, tabularNums } from '@/core/theme/tokens';
-import { selectionHaptic } from '@/features/settings/selectionHaptic';
-import { useFormattedWeather } from '@/features/settings/useFormattedWeather';
+import type { SkyTimeline } from '@core/engines/skyTimeline';
+import { formatHour } from '@core/i18n/formatters';
+import { useType } from '@core/i18n/typography';
+import { spacing, tabularNums } from '@core/theme/tokens';
+import { selectionHaptic } from '@core/settings/selectionHaptic';
+import { useFormattedWeather } from '@core/settings/useFormattedWeather';
 
 const LABEL_EVERY = 4;
 const LABEL_WIDTH = 48;
@@ -33,6 +34,7 @@ interface TimeScrubberProps {
 
 export function TimeScrubber({ timeline, timeZone, scrub, textColor }: TimeScrubberProps) {
   const { t } = useTranslation();
+  const type = useType();
   const clock = useFormattedWeather().clock(timeZone);
   const lastIndex = timeline.frames.length - 1;
   const trackWidth = useSharedValue(1);
@@ -81,7 +83,8 @@ export function TimeScrubber({ timeline, timeZone, scrub, textColor }: TimeScrub
       <View
         style={styles.track}
         accessibilityLabel={t('scrubber.label')}
-        onLayout={(event) => trackWidth.set(event.nativeEvent.layout.width)}>
+        onLayout={(event) => trackWidth.set(event.nativeEvent.layout.width)}
+      >
         {timeline.frames.map((frame, index) => {
           const start = `${(index / lastIndex) * 100}%` as const;
           const labelled = index % LABEL_EVERY === 0;
@@ -89,7 +92,12 @@ export function TimeScrubber({ timeline, timeZone, scrub, textColor }: TimeScrub
             <View key={frame.time} style={[styles.slot, { start }]}>
               <Animated.View style={[styles.tick, labelled && styles.tickTall, tickColor]} />
               {labelled && (
-                <Animated.Text style={[styles.label, tabularNums, labelColor]}>
+                // The day period can be long, for example in Kannada.
+                <Animated.Text
+                  numberOfLines={1}
+                  adjustsFontSizeToFit
+                  style={[type.caption, styles.label, tabularNums, labelColor]}
+                >
                   {index === 0 ? t('common.now') : formatHour(frame.time, clock)}
                 </Animated.Text>
               )}
@@ -103,7 +111,7 @@ export function TimeScrubber({ timeline, timeZone, scrub, textColor }: TimeScrub
 }
 
 const styles = StyleSheet.create({
-  track: { height: spacing.xxl, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
+  track: { minHeight: spacing.xxl, marginHorizontal: spacing.lg, marginBottom: spacing.sm },
   slot: { position: 'absolute', top: spacing.xs, width: 0, alignItems: 'center' },
   tick: { width: 1, height: spacing.xs, opacity: 0.6 },
   tickTall: { height: spacing.sm, opacity: 1 },
@@ -111,9 +119,6 @@ const styles = StyleSheet.create({
     width: LABEL_WIDTH,
     marginTop: spacing.xs,
     textAlign: 'center',
-    fontSize: 12,
-    lineHeight: 16,
-    fontWeight: '500',
   },
   thumb: { position: 'absolute', top: 0, start: -1, width: 2, height: spacing.md, borderRadius: 1 },
 });
