@@ -1,13 +1,16 @@
 {
   "name": "aether",
   "version": "1.0.0",
-  "main": "expo-router/entry",
+  "main": "index.ts",
   "dependencies": {
+    "@expo/ui": "~58.2.1",
     "@shopify/react-native-skia": "^2.14.0",
     "@tanstack/query-sync-storage-persister": "^5.109.0",
     "@tanstack/react-query": "^5.109.0",
     "@tanstack/react-query-persist-client": "^5.109.0",
     "expo": "~58.1.5",
+    "expo-background-task": "~58.0.16",
+    "expo-battery": "~58.0.4",
     "expo-blur": "~58.0.7",
     "expo-constants": "~58.0.16",
     "expo-dev-client": "~58.0.23",
@@ -15,10 +18,14 @@
     "expo-linking": "~58.0.18",
     "expo-localization": "~58.0.5",
     "expo-location": "~58.0.24",
+    "expo-notifications": "~58.1.12",
     "expo-router": "~58.1.2",
+    "expo-screen-orientation": "~58.0.4",
     "expo-splash-screen": "~58.0.16",
     "expo-status-bar": "~58.0.6",
     "expo-system-ui": "~58.0.7",
+    "expo-task-manager": "~58.0.17",
+    "expo-widgets": "~58.0.35",
     "i18next": "^27.2.17",
     "intl-pluralrules": "^2.0.1",
     "react": "19.3.0",
@@ -36,10 +43,13 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@babel/plugin-transform-dynamic-import": "^7.27.1",
     "@react-native/jest-preset": "^0.88.2",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "@types/react-test-renderer": "^19.3.1",
+    "babel-preset-expo": "~58.0.32",
+    "canvaskit-wasm": "0.41.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-plugin-boundaries": "^7.4.5",
@@ -54,7 +64,7 @@
   },
   "scripts": {
     "start": "expo start --dev-client",
-    "ios": "expo run:ios",
+    "ios": "bash scripts/ios.sh",
     "android": "expo run:android",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
@@ -65,7 +75,14 @@
   },
   "private": true,
   "jest": {
-    "preset": "jest-expo"
+    "preset": "jest-expo",
+    "resolver": "react-native-reanimated/jest/resolver.js",
+    "moduleNameMapper": {
+      "^react-native-worklets$": "react-native-worklets/lib/module/mock.js"
+    },
+    "setupFiles": [
+      "react-native-gesture-handler/jestSetup.js"
+    ]
   },
   "resolutions": {
     "jsdom": "27.4.0",
@@ -77,6 +94,9 @@
       "prettier --write"
     ],
     "*.{json,md}": "prettier --write"
+  },
+  "engines": {
+    "npm": "use-yarn-instead"
   },
   "packageManager": "yarn@1.22.22"
 }

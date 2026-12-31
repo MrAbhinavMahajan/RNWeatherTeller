@@ -1,6 +1,18 @@
+import { lazy, Suspense } from 'react';
+
 import { useLocations } from '@features/locations/store';
-import { SettingsScreen } from '@features/settings/SettingsScreen';
+
+const SettingsScreen = lazy(() =>
+  import('@features/settings/SettingsScreen').then((module) => ({
+    default: module.SettingsScreen,
+  })),
+);
 
 export default function SettingsRoute() {
-  return <SettingsScreen gpsRegion={useLocations((state) => state.gpsRegion)} />;
+  const gpsRegion = useLocations((state) => state.gpsRegion);
+  return (
+    <Suspense>
+      <SettingsScreen gpsRegion={gpsRegion} />
+    </Suspense>
+  );
 }

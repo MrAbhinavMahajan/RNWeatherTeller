@@ -12,6 +12,7 @@ const en = {
   },
   hero: {
     updated: 'Updated {{time}}',
+    offline: 'Offline. Last update {{time}}',
     highLow: 'H {{high}}° · L {{low}}°',
     vsYesterday: 'vs. yesterday: {{delta}}',
     openCities: '{{city}}. Open the city list.',
@@ -132,6 +133,7 @@ const en = {
   },
   week: {
     title: '7 days',
+    hoursHint: 'Shows or hides the hours of this day.',
   },
   scrubber: {
     label: '24-hour forecast. Drag to preview an hour.',
@@ -188,7 +190,10 @@ const en = {
     locationPermission: 'Location permission',
     permission: {
       granted: 'Allowed',
-      denied: 'Not allowed',
+      limited: 'Limited',
+      denied_can_ask: 'Not allowed',
+      blocked: 'Off in Settings',
+      unavailable: 'Not available',
       undetermined: 'Not asked',
     },
     reloadTitle: 'Change the layout direction?',
@@ -197,6 +202,51 @@ const en = {
     suggestedLanguage: 'Suggested for your location',
     allLanguages: 'All languages',
     regionFormat: 'Region format',
+    sky: 'Sky',
+    skyMotion: 'Motion',
+    skyStill: 'Still',
+    skyHint:
+      'Auto stops the motion in Low Power Mode. The system setting Reduce Motion always stops it.',
+    parallax: 'Tilt effect',
+    alerts: 'Alerts',
+    morningBriefing: 'Morning briefing',
+    morningTime: 'Briefing time',
+    rainAlerts: 'Rain alerts',
+    severeAlerts: 'Severe weather alerts',
+    alertsHint:
+      'Alerts and the widget use your location, or else the first city in your list. Rain alerts stay silent from 10 at night to 7 in the morning.',
+  },
+  permission: {
+    locationForeground: {
+      title: 'Weather where you are',
+      body: 'Aether uses your approximate location to find the local weather.',
+    },
+    locationBackground: {
+      title: 'Weather when the app is closed',
+      body: 'Aether uses your location in the background to keep the local weather current, also when the app is closed.',
+    },
+    notifications: {
+      title: 'Weather alerts',
+      body: 'Get a morning summary, and a warning before rain or severe weather.',
+    },
+    exactAlarm: {
+      title: 'Alerts on time',
+      body: 'Android delays alerts unless you allow exact alarms.',
+    },
+    blocked: 'This permission is off. You can turn it on in Settings.',
+    continue: 'Continue',
+    openSettings: 'Open Settings',
+    notNow: 'Not now',
+  },
+  alerts: {
+    morningTitle: 'Today in {{city}}',
+    rainTitle: 'Rain in {{city}}',
+    rainBody: 'Rain is likely around {{time}}.',
+    severeTitle: 'Severe weather in {{city}}',
+    windBody: 'Dangerous wind around {{time}}. Secure loose items.',
+    rainFrom: 'Rain from {{time}}',
+    rainUntil: 'Rain until {{time}}',
+    rainNow: 'Rain now',
   },
   languageName: {
     en: 'English',

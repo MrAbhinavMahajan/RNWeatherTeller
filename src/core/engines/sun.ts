@@ -1,20 +1,20 @@
 import type { DailyPoint } from '@core/domain/weather';
-
-export type SkyPhase = 'day' | 'twilight' | 'night';
+import type { SkyLight } from '@core/theme/atmosphere';
 
 export interface SunEvent {
   time: number;
   rise: boolean;
 }
 
-export interface SunState {
-  phase: SkyPhase;
+export interface SunState extends SkyLight {
   body: 'sun' | 'moon';
   /** 0 at rise, 1 at set, for the body that is above the horizon. */
   progress: number;
 }
 
-const TWILIGHT_MS = 45 * 60_000;
+const MINUTE_MS = 60_000;
+/** Half of the time in which day becomes night, centred on sunrise or sunset. */
+const TWILIGHT_MS = 40 * MINUTE_MS;
 
 export function sunEvents(days: DailyPoint[]): SunEvent[] {
   return days
@@ -25,6 +25,18 @@ export function sunEvents(days: DailyPoint[]): SunEvent[] {
     .sort((a, b) => a.time - b.time);
 }
 
+function smooth(x: number): number {
+  'worklet';
+  const t = Math.min(1, Math.max(0, x));
+  return t * t * (3 - 2 * t);
+}
+
+/** 0 outside `from`..`to`, and 1 at `peak`. All values are minutes from the event. */
+function bump(minutes: number, from: number, peak: number, to: number): number {
+  'worklet';
+  return smooth(minutes < peak ? (minutes - from) / (peak - from) : (to - minutes) / (to - peak));
+}
+
 /** `events` must be in time order. `isDay` is the fallback when no event pair brackets `nowMs`. */
 export function sunStateAt(nowMs: number, events: SunEvent[], isDay: boolean): SunState {
   'worklet';
@@ -32,14 +44,23 @@ export function sunStateAt(nowMs: number, events: SunEvent[], isDay: boolean): S
   const previous = events[nextIndex - 1];
   const next = events[nextIndex];
   if (!previous || !next || previous.rise === next.rise) {
-    return { phase: isDay ? 'day' : 'night', body: isDay ? 'sun' : 'moon', progress: 0.5 };
+    return {
+      body: isDay ? 'sun' : 'moon',
+      progress: 0.5,
+      daylight: isDay ? 1 : 0,
+      dawn: 0,
+      golden: 0,
+    };
   }
 
-  const nearHorizon = Math.min(nowMs - previous.time, next.time - nowMs) <= TWILIGHT_MS;
+  const [rise, set] = previous.rise ? [previous, next] : [next, previous];
+  const fromHorizon = Math.min(nowMs - previous.time, next.time - nowMs) / TWILIGHT_MS;
   return {
-    phase: nearHorizon ? 'twilight' : previous.rise ? 'day' : 'night',
     body: previous.rise ? 'sun' : 'moon',
     progress: (nowMs - previous.time) / (next.time - previous.time),
+    daylight: smooth(0.5 + (previous.rise ? 0.5 : -0.5) * fromHorizon),
+    dawn: bump((nowMs - rise.time) / MINUTE_MS, -60, 5, 80),
+    golden: bump((nowMs - set.time) / MINUTE_MS, -90, -15, 50),
   };
 }
 

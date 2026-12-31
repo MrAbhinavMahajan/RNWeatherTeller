@@ -2,7 +2,17 @@ import { toLocations } from '@core/api/adapters/openMeteoGeocoding';
 import { openMeteoGeocodingSchema } from '@core/api/schemas';
 import type { GeoLocation } from '@core/domain/weather';
 
-import { addCity, moveCity, removeCity, type CityList } from '../cityList';
+import {
+  addCity,
+  GPS_CITY_ID,
+  INITIAL_CITY_LIST,
+  IP_CITY_ID,
+  moveCity,
+  needsFirstCity,
+  placeFirstCity,
+  removeCity,
+  type CityList,
+} from '../cityList';
 
 const city = (id: string): GeoLocation => ({ id, name: id, detail: '', latitude: 1, longitude: 2 });
 const list: CityList = { cities: [city('a'), city('b'), city('c')], activeId: 'b' };
@@ -20,6 +30,31 @@ describe('addCity', () => {
     const result = addCity(list, moved);
     expect(result.cities).toEqual([moved, city('b'), city('c')]);
     expect(result.activeId).toBe('a');
+  });
+});
+
+describe('placeFirstCity', () => {
+  const ip = city(IP_CITY_ID);
+  const gps = city(GPS_CITY_ID);
+
+  it('replaces the default city', () => {
+    expect(needsFirstCity(INITIAL_CITY_LIST)).toBe(true);
+    const placed = placeFirstCity(INITIAL_CITY_LIST, ip);
+    expect(placed).toEqual({ cities: [ip], activeId: ip.id });
+    expect(needsFirstCity(placed)).toBe(false);
+  });
+
+  it('ends with the GPS city, whichever answer comes first', () => {
+    const ipFirst = placeFirstCity(placeFirstCity(INITIAL_CITY_LIST, ip), gps);
+    const gpsFirst = placeFirstCity(placeFirstCity(INITIAL_CITY_LIST, gps), ip);
+    expect(ids(ipFirst)).toEqual([GPS_CITY_ID]);
+    expect(gpsFirst).toEqual(ipFirst);
+  });
+
+  it('does not touch a list that the user changed', () => {
+    const changed = addCity(INITIAL_CITY_LIST, city('a'));
+    expect(placeFirstCity(changed, ip)).toBe(changed);
+    expect(placeFirstCity(list, gps)).toBe(list);
   });
 });
 

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { GeoLocation } from '@core/domain/weather';
-import { kvStorage } from '@core/storage/kv';
+import { kvStorage } from '@core/storage/mmkv';
 
 import { addCity, INITIAL_CITY_LIST, moveCity, removeCity, type CityList } from './cityList';
 

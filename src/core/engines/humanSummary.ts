@@ -1,4 +1,4 @@
-import type { ConditionKind, WeatherSnapshot } from '@core/domain/weather';
+import type { ConditionKind, WeatherPoint, WeatherSnapshot } from '@core/domain/weather';
 
 import { hoursBetween } from './timezone';
 
@@ -23,6 +23,16 @@ export type HumanSummary =
 
 const LOOKAHEAD_HOURS = 6;
 const WET: readonly ConditionKind[] = ['drizzle', 'rain', 'thunderstorm'];
+const DANGEROUS_WIND_KPH = 70;
+
+export function isWet(condition: ConditionKind): boolean {
+  return WET.includes(condition);
+}
+
+export function severeKind({ condition, windKph }: WeatherPoint): 'storm' | 'wind' | null {
+  if (condition === 'thunderstorm') return 'storm';
+  return windKph >= DANGEROUS_WIND_KPH ? 'wind' : null;
+}
 
 function feelOf(apparentC: number): FeelKey {
   if (apparentC <= 0) return 'feel.freezing';
@@ -47,14 +57,12 @@ export function buildHumanSummary(snapshot: WeatherSnapshot): HumanSummary {
     return { priority: 'severe', key: 'summary.thunderstormNow' };
   const storm = upcoming.find((point) => point.condition === 'thunderstorm');
   if (storm) return { priority: 'severe', key: 'summary.thunderstormAt', time: storm.time };
-  if (current.windKph >= 70) return { priority: 'severe', key: 'summary.dangerousWind' };
+  if (current.windKph >= DANGEROUS_WIND_KPH)
+    return { priority: 'severe', key: 'summary.dangerousWind' };
 
   if (current.condition === 'snow') return { priority: 'rain', key: 'summary.snowNow', feel };
-  if (WET.includes(current.condition))
-    return { priority: 'rain', key: 'summary.rainNow', feel, sky };
-  const rain = upcoming.find(
-    (point) => point.precipProbabilityPct >= 50 || WET.includes(point.condition),
-  );
+  if (isWet(current.condition)) return { priority: 'rain', key: 'summary.rainNow', feel, sky };
+  const rain = upcoming.find((point) => point.precipProbabilityPct >= 50 || isWet(point.condition));
   if (rain) return { priority: 'rain', key: 'summary.rainSoon', feel, sky, time: rain.time };
 
   if (current.apparentC >= 35) return { priority: 'heat', key: 'summary.veryHot' };

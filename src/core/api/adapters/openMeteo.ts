@@ -1,5 +1,7 @@
 import type { AirQuality, ConditionKind, GeoLocation, WeatherSnapshot } from '@core/domain/weather';
+import { logger } from '@core/telemetry/logger';
 
+import { getJson } from '../http';
 import type { WeatherProvider } from '../ports';
 import {
   openMeteoAirQualitySchema,
@@ -83,18 +85,6 @@ export function toSnapshot(dto: OpenMeteoForecast, airQuality: AirQuality | null
   };
 }
 
-export async function getJson(
-  endpoint: string,
-  params: Record<string, string>,
-  signal?: AbortSignal,
-) {
-  const response = await fetch(`${endpoint}?${new URLSearchParams(params)}`, { signal });
-  if (!response.ok) {
-    throw new Error(`Open-Meteo request failed: HTTP ${response.status}`);
-  }
-  return response.json();
-}
-
 async function getAirQuality(
   location: GeoLocation,
   signal?: AbortSignal,
@@ -132,7 +122,10 @@ export const openMeteoProvider: WeatherProvider = {
       signal,
     );
     // Air quality is a second service. Its failure must not hide the forecast.
-    const airQuality = getAirQuality(location, signal).catch(() => null);
+    const airQuality = getAirQuality(location, signal).catch((error: unknown) => {
+      logger.warn('Air quality is not available', error);
+      return null;
+    });
     return toSnapshot(openMeteoForecastSchema.parse(await forecast), await airQuality);
   },
 };

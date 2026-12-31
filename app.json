@@ -9,7 +9,9 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.aether.weather"
+      "bundleIdentifier": "com.aether.weather",
+      "supportsTablet": true,
+      "requireFullScreen": true
     },
     "android": {
       "adaptiveIcon": {
@@ -34,13 +36,52 @@
       [
         "expo-location",
         {
-          "locationWhenInUseAccessPermission": "Aether uses your location to show the weather where you are."
+          "locationWhenInUsePermission": "Aether uses your location to show the weather where you are.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false
         }
       ],
       [
         "expo-localization",
         {
           "supportsRTL": true
+        }
+      ],
+      [
+        "expo-screen-orientation",
+        {
+          "initialOrientation": "PORTRAIT_UP"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      "expo-background-task",
+      [
+        "expo-widgets",
+        {
+          "bundleIdentifier": "com.aether.weather.widgets",
+          "groupIdentifier": "group.com.aether.weather",
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "WeatherWidget",
+              "displayName": "Aether",
+              "description": "The weather now, and in the next hours.",
+              "ios": {
+                "supportedFamilies": ["systemSmall", "systemMedium"]
+              },
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2
+              }
+            }
+          ]
         }
       ]
     ],

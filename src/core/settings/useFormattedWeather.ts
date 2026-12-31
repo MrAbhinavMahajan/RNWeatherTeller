@@ -26,20 +26,26 @@ export interface WeatherFormat extends Omit<ResolvedSettings, 'wind'> {
  * Presentation-layer conversion. Cached weather stays metric, so a unit change
  * re-renders with new numbers and starts no network request.
  */
+function createWeatherFormat(resolved: ResolvedSettings): WeatherFormat {
+  return {
+    ...resolved,
+    windUnit: resolved.wind,
+    temperature: (celsius) => Math.round(convertTemperature(celsius, resolved.temp)),
+    wind: (kmh) => Math.round(convertWind(kmh, resolved.wind)),
+    clock: (timeZone) => ({
+      timeZone,
+      locale: resolved.formatLocale,
+      hour12: resolved.hour12,
+    }),
+  };
+}
+
 export function useFormattedWeather(): WeatherFormat {
   const resolved = useResolvedSettings();
-  return useMemo(
-    () => ({
-      ...resolved,
-      windUnit: resolved.wind,
-      temperature: (celsius: number) => Math.round(convertTemperature(celsius, resolved.temp)),
-      wind: (kmh: number) => Math.round(convertWind(kmh, resolved.wind)),
-      clock: (timeZone: string) => ({
-        timeZone,
-        locale: resolved.formatLocale,
-        hour12: resolved.hour12,
-      }),
-    }),
-    [resolved],
-  );
+  return useMemo(() => createWeatherFormat(resolved), [resolved]);
+}
+
+/** For code outside React: widgets, alerts and the background task. */
+export function currentWeatherFormat(): WeatherFormat {
+  return createWeatherFormat(resolveSettings(useSettingsStore.getState(), deviceLocale()));
 }

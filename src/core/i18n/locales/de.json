@@ -14,7 +14,8 @@
     "highLow": "Max. {{high}}° · Min. {{low}}°",
     "vsYesterday": "Im Vergleich zu gestern: {{delta}}",
     "openCities": "{{city}}. Städteliste öffnen.",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "offline": "Offline. Letztes Update {{time}}"
   },
   "feel": {
     "freezing": "Eiskalt",
@@ -112,7 +113,12 @@
   "wind": {
     "title": "Wind",
     "from": "{{unit}} aus {{direction}}",
-    "unit": { "kmh": "km/h", "mph": "mph", "ms": "m/s", "kn": "kn" },
+    "unit": {
+      "kmh": "km/h",
+      "mph": "mph",
+      "ms": "m/s",
+      "kn": "kn"
+    },
     "direction": {
       "N": "Nord",
       "NE": "Nordost",
@@ -124,8 +130,13 @@
       "NW": "Nordwest"
     }
   },
-  "week": { "title": "7 Tage" },
-  "scrubber": { "label": "24-Stunden-Vorhersage. Zum Ansehen einer Stunde ziehen." },
+  "week": {
+    "title": "7 Tage",
+    "hoursHint": "Zeigt oder verbirgt die Stunden dieses Tages."
+  },
+  "scrubber": {
+    "label": "24-Stunden-Vorhersage. Zum Ansehen einer Stunde ziehen."
+  },
   "cities": {
     "search": "Stadt suchen",
     "useMyLocation": "Meinen Standort verwenden",
@@ -178,15 +189,29 @@
     "locationPermission": "Standortzugriff",
     "permission": {
       "granted": "Erlaubt",
-      "denied": "Nicht erlaubt",
-      "undetermined": "Nicht gefragt"
+      "undetermined": "Nicht gefragt",
+      "limited": "Eingeschränkt",
+      "denied_can_ask": "Nicht erlaubt",
+      "blocked": "In Einstellungen deaktiviert",
+      "unavailable": "Nicht verfügbar"
     },
     "reloadTitle": "Layoutrichtung ändern?",
     "reloadNow": "Aether wird neu geladen, um diese Sprache in der richtigen Richtung anzuzeigen.",
     "reload": "Neu laden",
     "suggestedLanguage": "Vorschlag für deinen Standort",
     "allLanguages": "Alle Sprachen",
-    "regionFormat": "Regionales Format"
+    "regionFormat": "Regionales Format",
+    "sky": "Himmel",
+    "skyMotion": "Bewegung",
+    "skyStill": "Still",
+    "skyHint": "„Auto“ stoppt die Bewegung im Stromsparmodus. Die Systemeinstellung „Bewegung reduzieren“ stoppt sie immer.",
+    "parallax": "Neigungseffekt",
+    "alerts": "Mitteilungen",
+    "morningBriefing": "Morgenübersicht",
+    "morningTime": "Uhrzeit der Übersicht",
+    "rainAlerts": "Regenwarnungen",
+    "severeAlerts": "Unwetterwarnungen",
+    "alertsHint": "Mitteilungen und Widget gelten für deinen Standort, sonst für die erste Stadt der Liste. Von 22 bis 7 Uhr gibt es keine Regenwarnungen."
   },
   "languageName": {
     "en": "Englisch",
@@ -199,5 +224,37 @@
     "viewIn": "Auf Deutsch anzeigen?",
     "switchTo": "Zu {{language}} wechseln",
     "dismiss": "Vorschlag schließen"
+  },
+  "permission": {
+    "locationForeground": {
+      "title": "Wetter an deinem Standort",
+      "body": "Aether nutzt deinen ungefähren Standort, um das lokale Wetter zu finden."
+    },
+    "locationBackground": {
+      "title": "Wetter bei geschlossener App",
+      "body": "Aether nutzt deinen Standort im Hintergrund, um das lokale Wetter aktuell zu halten, auch wenn die App geschlossen ist."
+    },
+    "notifications": {
+      "title": "Wetterwarnungen",
+      "body": "Erhalte morgens eine Zusammenfassung und eine Warnung vor Regen oder Unwetter."
+    },
+    "exactAlarm": {
+      "title": "Pünktliche Warnungen",
+      "body": "Android verzögert Warnungen, wenn du genaue Alarme nicht erlaubst."
+    },
+    "blocked": "Diese Berechtigung ist deaktiviert. Du kannst sie in den Einstellungen aktivieren.",
+    "continue": "Weiter",
+    "openSettings": "Einstellungen öffnen",
+    "notNow": "Nicht jetzt"
+  },
+  "alerts": {
+    "morningTitle": "Heute in {{city}}",
+    "rainTitle": "Regen in {{city}}",
+    "rainBody": "Regen gegen {{time}} wahrscheinlich.",
+    "severeTitle": "Unwetter in {{city}}",
+    "windBody": "Gefährlicher Wind gegen {{time}}. Lose Gegenstände sichern.",
+    "rainFrom": "Regen ab {{time}}",
+    "rainUntil": "Regen bis {{time}}",
+    "rainNow": "Jetzt Regen"
   }
 }

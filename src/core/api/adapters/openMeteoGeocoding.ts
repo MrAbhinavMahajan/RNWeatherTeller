@@ -1,8 +1,8 @@
 import type { GeoLocation } from '@core/domain/weather';
 
+import { getJson } from '../http';
 import type { GeocodingProvider } from '../ports';
 import { openMeteoGeocodingSchema, type OpenMeteoGeocoding } from '../schemas';
-import { getJson } from './openMeteo';
 
 const ENDPOINT = 'https://geocoding-api.open-meteo.com/v1/search';
 

@@ -6,7 +6,11 @@ import type { GeoLocation } from '@core/domain/weather';
 
 import { useLocations } from './store';
 
-export function CityPager({ renderCity }: { renderCity: (city: GeoLocation) => ReactNode }) {
+interface CityPagerProps {
+  renderCity: (city: GeoLocation, visible: boolean) => ReactNode;
+}
+
+export function CityPager({ renderCity }: CityPagerProps) {
   const { width } = useWindowDimensions();
   const cities = useLocations((state) => state.cities);
   const activeId = useLocations((state) => state.activeId);
@@ -26,6 +30,7 @@ export function CityPager({ renderCity }: { renderCity: (city: GeoLocation) => R
     <FlatList
       ref={list}
       data={cities}
+      extraData={activeId}
       keyExtractor={(city) => city.id}
       horizontal
       pagingEnabled
@@ -37,7 +42,9 @@ export function CityPager({ renderCity }: { renderCity: (city: GeoLocation) => R
         const city = cities[Math.round(event.nativeEvent.contentOffset.x / width)];
         if (city) setActive(city.id);
       }}
-      renderItem={({ item }) => <View style={{ width }}>{renderCity(item)}</View>}
+      renderItem={({ item }) => (
+        <View style={{ width }}>{renderCity(item, item.id === activeId)}</View>
+      )}
     />
   );
 }

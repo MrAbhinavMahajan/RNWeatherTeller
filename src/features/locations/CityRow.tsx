@@ -6,7 +6,7 @@ import type { GeoLocation } from '@core/domain/weather';
 import { useType } from '@core/i18n/typography';
 import { sheet, spacing } from '@core/theme/tokens';
 
-import { GPS_CITY_ID } from './currentLocation';
+import { GPS_CITY_ID } from './cityList';
 
 export function IconButton({
   label,
@@ -53,7 +53,14 @@ export function CityRow({
   return (
     <View style={styles.row}>
       <Pressable accessibilityRole="button" onPress={onPress} style={styles.rowText}>
-        <Text style={[type.body, styles.text]}>{name}</Text>
+        <Text
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.7}
+          style={[type.body, styles.text]}
+        >
+          {name}
+        </Text>
         {detail !== '' && <Text style={[type.label, styles.text]}>{detail}</Text>}
       </Pressable>
       {children}

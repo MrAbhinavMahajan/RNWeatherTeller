@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 import { ensureLanguage } from '@core/i18n/loader';
 import { suggestLanguage } from '@core/i18n/resolver';
 import { typeFor, useType } from '@core/i18n/typography';
-import type { Polarity } from '@core/theme/atmosphere';
+import type { Polarity, Rgb } from '@core/theme/contrast';
 import { spacing } from '@core/theme/tokens';
 import { selectLanguage } from '@core/settings/language';
 import { selectionHaptic } from '@core/settings/selectionHaptic';
@@ -14,8 +14,14 @@ import { GlassCard } from '@shared/GlassCard';
 
 import { useLocations } from './store';
 
+interface LanguageSuggestionProps {
+  polarity: Polarity;
+  accent: Rgb;
+  ink: string;
+}
+
 /** Offers the local language of the GPS region. It never changes the language without a tap. */
-export function LanguageSuggestion({ polarity, ink }: { polarity: Polarity; ink: string }) {
+export function LanguageSuggestion({ polarity, accent, ink }: LanguageSuggestionProps) {
   const { t, i18n } = useTranslation();
   const type = useType();
   const { uiLanguage } = useResolvedSettings();
@@ -28,7 +34,7 @@ export function LanguageSuggestion({ polarity, ink }: { polarity: Polarity; ink:
   ensureLanguage(suggested);
 
   return (
-    <GlassCard polarity={polarity} style={styles.card}>
+    <GlassCard polarity={polarity} accent={accent} style={styles.card}>
       <Pressable
         accessibilityRole="button"
         style={styles.offer}

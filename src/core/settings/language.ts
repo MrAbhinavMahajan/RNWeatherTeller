@@ -2,13 +2,18 @@ import { useEffect } from 'react';
 import { Alert } from 'react-native';
 
 import type { Settings, UiLanguage } from '@core/domain/settings';
-import { i18n, setUiLanguage } from '@core/i18n';
+import { i18n, initI18n, setUiLanguage } from '@core/i18n';
 import { resolveUiLanguage } from '@core/i18n/resolver';
 import { needsReload, reloadInDirectionOf } from '@core/i18n/rtl';
 
 import { deviceLocale } from './device';
 import { useSettingsStore } from './store';
 import { useResolvedSettings } from './useFormattedWeather';
+
+/** Starts i18n in the saved language. MMKV is synchronous, so the first text is already correct. */
+export function startI18n(): void {
+  initI18n(resolveUiLanguage(useSettingsStore.getState().language, deviceLocale().languageCodes));
+}
 
 /** `onConfirm` runs before the reload. A cancel changes nothing. */
 function confirmReload(language: UiLanguage, onConfirm?: () => void): void {

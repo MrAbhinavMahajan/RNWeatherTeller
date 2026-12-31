@@ -18,6 +18,7 @@ module.exports = defineConfig([
       'react-hooks/exhaustive-deps': 'error',
     },
   },
+  { files: ['src/core/telemetry/logger.ts'], rules: { 'no-console': 'off' } },
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['**/__tests__/**', '**/__fixtures__/**', 'src/core/i18n/locales/**'],

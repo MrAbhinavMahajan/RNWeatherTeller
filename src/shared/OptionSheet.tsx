@@ -1,6 +1,7 @@
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useType } from '@core/i18n/typography';
+import { MAX_CONTENT_WIDTH } from '@core/theme/responsive';
 import { radius, sheet, spacing } from '@core/theme/tokens';
 
 import type { Option } from './SegmentedControl';
@@ -69,9 +70,15 @@ export function OptionSheet<T extends string>({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, minHeight: spacing.xxl, backgroundColor: 'rgba(0,0,0,0.5)' },
+  // Behind the panel, so the area outside its rounded corners is dimmed too.
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(0,0,0,0.5)' },
   panel: {
     flexGrow: 0,
+    maxHeight: '85%',
+    width: '100%',
+    maxWidth: MAX_CONTENT_WIDTH,
+    marginTop: 'auto',
+    alignSelf: 'center',
     borderTopStartRadius: radius.card,
     borderTopEndRadius: radius.card,
     backgroundColor: sheet.raised,

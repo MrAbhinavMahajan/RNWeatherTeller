@@ -8,6 +8,7 @@ import { useSettingsStore } from '@core/settings/store';
 import { sheet, spacing } from '@core/theme/tokens';
 import { SegmentedControl, type Option } from '@shared/SegmentedControl';
 
+import { AlertsSection } from './AlertsSection';
 import { Field, PickerRow, Section } from './controls';
 import { ClearCacheRow, LanguageRow, LocationPermissionRow, RegionFormatRow } from './rows';
 
@@ -47,6 +48,11 @@ export function SettingsScreen({ gpsRegion }: { gpsRegion: string | null }) {
   const lenses: Option<Settings['lifestyleLens']>[] = (
     ['general', 'runner', 'commuter', 'photographer'] as const
   ).map((value) => ({ value, label: t(`settings.lensOption.${value}`) }));
+  const skyMotions: Option<Settings['atmosphere']['shaders']>[] = [
+    { value: 'auto', label: t('settings.auto') },
+    { value: 'on', label: t('settings.on') },
+    { value: 'static', label: t('settings.skyStill') },
+  ];
   const onOff: Option<'on' | 'off'>[] = [
     { value: 'on', label: t('settings.on') },
     { value: 'off', label: t('settings.off') },
@@ -95,20 +101,40 @@ export function SettingsScreen({ gpsRegion }: { gpsRegion: string | null }) {
       </Section>
 
       <Section title={t('settings.personal')}>
-        <Field label={t('settings.lens')} hint={t('settings.lensHint')}>
-          <SegmentedControl
-            accessibilityLabel={t('settings.lens')}
-            options={lenses}
-            value={settings.lifestyleLens}
-            onChange={change((lifestyleLens) => settings.update({ lifestyleLens }))}
-          />
-        </Field>
+        <PickerRow
+          label={t('settings.lens')}
+          options={lenses}
+          value={settings.lifestyleLens}
+          onSelect={change((lifestyleLens) => settings.update({ lifestyleLens }))}
+        />
+        <Text style={[type.caption, styles.text]}>{t('settings.lensHint')}</Text>
         <Field label={t('settings.haptics')}>
           <SegmentedControl
             accessibilityLabel={t('settings.haptics')}
             options={onOff}
             value={settings.atmosphere.haptics ? 'on' : 'off'}
             onChange={change((value) => settings.updateAtmosphere({ haptics: value === 'on' }))}
+          />
+        </Field>
+      </Section>
+
+      <AlertsSection />
+
+      <Section title={t('settings.sky')}>
+        <Field label={t('settings.skyMotion')} hint={t('settings.skyHint')}>
+          <SegmentedControl
+            accessibilityLabel={t('settings.skyMotion')}
+            options={skyMotions}
+            value={settings.atmosphere.shaders}
+            onChange={change((shaders) => settings.updateAtmosphere({ shaders }))}
+          />
+        </Field>
+        <Field label={t('settings.parallax')}>
+          <SegmentedControl
+            accessibilityLabel={t('settings.parallax')}
+            options={onOff}
+            value={settings.atmosphere.parallax ? 'on' : 'off'}
+            onChange={change((value) => settings.updateAtmosphere({ parallax: value === 'on' }))}
           />
         </Field>
       </Section>

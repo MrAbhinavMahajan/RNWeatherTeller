@@ -17,7 +17,15 @@ export function Title({ ink, children }: { ink: string; children: ReactNode }) {
 }
 
 export function Figure({ ink, children }: { ink: string; children: ReactNode }) {
-  return <Text style={[styles.figure, tabularNums, { color: ink }]}>{children}</Text>;
+  return (
+    <Text
+      numberOfLines={1}
+      maxFontSizeMultiplier={1.5}
+      style={[styles.figure, tabularNums, { color: ink }]}
+    >
+      {children}
+    </Text>
+  );
 }
 
 export function Detail({ ink, children }: { ink: string; children: ReactNode }) {

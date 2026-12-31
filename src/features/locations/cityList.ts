@@ -5,17 +5,23 @@ export interface CityList {
   activeId: string;
 }
 
+/** The city of the device position. */
+export const GPS_CITY_ID = 'gps';
+/** The city of the IP address, from the first launch. */
+export const IP_CITY_ID = 'ip';
+const DEFAULT_CITY_ID = 'zurich';
+
 export const INITIAL_CITY_LIST: CityList = {
   cities: [
     {
-      id: 'zurich',
+      id: DEFAULT_CITY_ID,
       name: 'Zürich',
       detail: 'Zürich, Switzerland',
       latitude: 47.3769,
       longitude: 8.5417,
     },
   ],
-  activeId: 'zurich',
+  activeId: DEFAULT_CITY_ID,
 };
 
 /** Adds the city and makes it active. A city with the same id is replaced in its position. */
@@ -27,6 +33,26 @@ export function addCity(list: CityList, city: GeoLocation): CityList {
       : [...list.cities, city],
     activeId: city.id,
   };
+}
+
+/** True until the first launch finds a city, or the user adds one. */
+export function needsFirstCity({ cities }: CityList): boolean {
+  return cities.length === 1 && cities[0]?.id === DEFAULT_CITY_ID;
+}
+
+/**
+ * Puts the city of the first launch in place of the default. The order of the answers has no effect:
+ * a GPS city also replaces an IP city, and nothing replaces a list that the user changed.
+ */
+export function placeFirstCity(list: CityList, city: GeoLocation): CityList {
+  const betterThanIp =
+    city.id === GPS_CITY_ID && list.cities.length === 1 && list.cities[0]?.id === IP_CITY_ID;
+  return needsFirstCity(list) || betterThanIp ? { cities: [city], activeId: city.id } : list;
+}
+
+/** The city of the widget and the alerts: the device position, or else the first city. */
+export function homeCity({ cities }: CityList): GeoLocation | undefined {
+  return cities.find((city) => city.id === GPS_CITY_ID) ?? cities[0];
 }
 
 /** The last city stays: the app always has one city to show. */

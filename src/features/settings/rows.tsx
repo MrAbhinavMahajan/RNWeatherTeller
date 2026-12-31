@@ -1,11 +1,12 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { getCalendars } from 'expo-localization';
-import * as Location from 'expo-location';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState, Linking } from 'react-native';
 
 import { formatDate } from '@core/i18n/formatters';
+import { openSystemSettings, permissions } from '@core/permissions';
+import { usePermission } from '@core/permissions/hooks';
+import { isUsable } from '@core/permissions/rules';
 import { selectionHaptic } from '@core/settings/selectionHaptic';
 import { useFormattedWeather } from '@core/settings/useFormattedWeather';
 
@@ -41,22 +42,18 @@ export function ClearCacheRow() {
 
 export function LocationPermissionRow() {
   const { t } = useTranslation();
-  const [permission, , readPermission] = Location.useForegroundPermissions({ get: true });
-
-  // The user can change the permission in the system settings, then come back.
-  useEffect(() => {
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void readPermission();
-    });
-    return () => subscription.remove();
-  }, [readPermission]);
+  const state = usePermission('locationForeground');
 
   return (
     <Row
       label={t('settings.locationPermission')}
-      value={permission ? t(`settings.permission.${permission.status}`) : ''}
+      value={state ? t(`settings.permission.${state}`) : ''}
       chevron
-      onPress={() => void Linking.openSettings()}
+      onPress={() =>
+        state && isUsable(state)
+          ? openSystemSettings()
+          : void permissions.ensure('locationForeground', 'tap')
+      }
     />
   );
 }

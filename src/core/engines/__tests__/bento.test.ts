@@ -1,7 +1,8 @@
 import { dayAt, HOUR, NOON, snapshotWith } from '../__fixtures__/weather';
 import { rankBentoCards } from '../bentoRanking';
 import { describeNowcast } from '../rainNowcast';
-import { aqiReading, cardinalDirection, indiaAqi, uvReading } from '../scales';
+import { aqiReading, indiaAqi } from '../aqiMapper';
+import { cardinalDirection, uvReading } from '../scales';
 import { msToGoldenHour, sunEvents } from '../sun';
 
 const nowcast = (...mm: number[]) =>
@@ -129,8 +130,10 @@ describe('msToGoldenHour', () => {
 });
 
 describe('rankBentoCards', () => {
+  const dry = { ...snapshotWith(), nowcast: nowcast(0, 0, 0, 0) };
+
   it('uses the calm order and omits air quality when there is no data', () => {
-    expect(rankBentoCards({ ...snapshotWith(), daily }, 'general', 'us_epa')).toEqual([
+    expect(rankBentoCards({ ...dry, daily }, 'general', 'us_epa')).toEqual([
       'sevenDay',
       'sun',
       'wind',
@@ -140,13 +143,14 @@ describe('rankBentoCards', () => {
   });
 
   it('moves approaching rain to the top', () => {
-    const snapshot = { ...snapshotWith(), daily, nowcast: nowcast(0, 0, 0.5, 1) };
+    const snapshot = { ...dry, daily, nowcast: nowcast(0, 0, 0.5, 1) };
     expect(rankBentoCards(snapshot, 'general', 'us_epa')[0]).toBe('rain');
   });
 
   it('ranks alerts: air quality, UV, golden hour, wind', () => {
     const snapshot = {
       ...snapshotWith({ time: NOON + 4 * HOUR, uvIndex: 8, windKph: 35 }),
+      nowcast: dry.nowcast,
       daily,
       airQuality: { usAqi: 160, europeanAqi: 85, pm25: 70, pm10: 90 },
     };
@@ -161,7 +165,7 @@ describe('rankBentoCards', () => {
   });
 
   it('lets a lens raise the cards for its activity', () => {
-    const calm = { ...snapshotWith(), daily };
+    const calm = { ...dry, daily };
     expect(rankBentoCards(calm, 'photographer', 'us_epa')[0]).toBe('sun');
     expect(rankBentoCards(calm, 'commuter', 'us_epa').slice(0, 2)).toEqual(['rain', 'wind']);
     expect(rankBentoCards(calm, 'runner', 'us_epa')[0]).toBe('uv');
@@ -170,7 +174,7 @@ describe('rankBentoCards', () => {
   it('uses the selected AQI scale to decide if air quality is an alert', () => {
     // PM2.5 of 70 is "unhealthy" on the US scale and "moderate" on the India scale.
     const snapshot = {
-      ...snapshotWith(),
+      ...dry,
       daily,
       airQuality: { usAqi: 160, europeanAqi: 85, pm25: 70, pm10: 90 },
     };
@@ -179,7 +183,13 @@ describe('rankBentoCards', () => {
   });
 
   it('puts UV last at night', () => {
-    const snapshot = { ...snapshotWith({ isDay: false, uvIndex: 0 }), daily };
+    const snapshot = { ...dry, ...snapshotWith({ isDay: false, uvIndex: 0 }), daily };
     expect(rankBentoCards(snapshot, 'general', 'us_epa').at(-1)).toBe('uv');
+  });
+
+  it('omits the rain card when the nowcast is over', () => {
+    expect(rankBentoCards({ ...snapshotWith(), daily }, 'commuter', 'us_epa')).not.toContain(
+      'rain',
+    );
   });
 });

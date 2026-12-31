@@ -51,7 +51,7 @@ export function CitySheet() {
   const addMyLocation = async () => {
     setNotice(t('cities.finding'));
     try {
-      const place = await getCurrentCity();
+      const place = await getCurrentCity('tap');
       if (place) {
         addGpsCity(place.city, place.region);
         router.back();

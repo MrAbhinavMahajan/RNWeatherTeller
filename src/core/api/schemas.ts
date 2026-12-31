@@ -67,6 +67,15 @@ export const openMeteoGeocodingSchema = z.object({
     .optional(),
 });
 
+export const geoJsSchema = z.object({
+  city: z.string().default(''),
+  region: z.string().optional(),
+  country: z.string().optional(),
+  // Strings such as "47.3769". An unknown address gives "nil", which fails here.
+  latitude: z.coerce.number(),
+  longitude: z.coerce.number(),
+});
+
 export type OpenMeteoForecast = z.infer<typeof openMeteoForecastSchema>;
 export type OpenMeteoAirQuality = z.infer<typeof openMeteoAirQualitySchema>;
 export type OpenMeteoGeocoding = z.infer<typeof openMeteoGeocodingSchema>;

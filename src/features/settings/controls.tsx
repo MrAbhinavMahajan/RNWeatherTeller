@@ -57,8 +57,10 @@ export function Row({ label, value, onPress, chevron = false }: RowProps) {
       style={styles.row}
     >
       <Text style={[type.label, styles.text, styles.rowLabel]}>{label}</Text>
-      <Text style={[type.label, tabularNums, styles.text]}>{value}</Text>
-      {chevron && <Text style={[type.label, styles.text, styles.chevron]}>›</Text>}
+      <View style={styles.rowEnd}>
+        <Text style={[type.label, tabularNums, styles.text, styles.rowValue]}>{value}</Text>
+        {chevron && <Text style={[type.label, styles.text, styles.chevron]}>›</Text>}
+      </View>
     </Pressable>
   );
 }
@@ -99,8 +101,17 @@ const styles = StyleSheet.create({
   sectionTitle: { marginStart: spacing.sm },
   card: { padding: spacing.sm, gap: spacing.sm },
   field: { gap: spacing.xs },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: spacing.xl },
-  rowLabel: { flex: 1 },
+  // The value goes to a second line when a long label or large text leaves no room for it.
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    columnGap: spacing.xs,
+    minHeight: spacing.xl,
+  },
+  rowEnd: { flexDirection: 'row', flexShrink: 1, marginStart: 'auto', gap: spacing.xs },
+  rowLabel: { flexGrow: 1, flexShrink: 1 },
+  rowValue: { flexShrink: 1, textAlign: 'end' },
   chevron: { transform: [{ scaleX: I18nManager.isRTL ? -1 : 1 }] },
   text: { color: sheet.ink },
 });

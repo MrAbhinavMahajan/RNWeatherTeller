@@ -7,7 +7,7 @@ import { i18n, initI18n } from '@core/i18n';
 import { selectLanguage, useLanguageSync } from '../language';
 import { useSettingsStore } from '../store';
 
-jest.mock('@core/storage/kv', () => ({
+jest.mock('@core/storage/mmkv', () => ({
   kvStorage: { getItem: () => null, setItem: () => undefined, removeItem: () => undefined },
 }));
 const mockReload = jest.fn();

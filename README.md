@@ -10,8 +10,8 @@ Drag the timeline and the next 24 hours play out: the sky changes color, the sun
 ## Run
 
 ```bash
-yarn install
-yarn ios            # or: yarn android
+yarn ios            # installs packages, stops an old Metro server, builds and runs
+yarn ios --clean    # the same, after it deletes all generated files
 ```
 
 This compiles a development build. Expo Go does not work, because Skia and MMKV are native modules. No API key is needed.
@@ -47,7 +47,7 @@ src/
 │   ├── settings/  preferences store and hooks
 │   ├── storage/   MMKV
 │   └── theme/     palettes, contrast, tokens
-├── features/      atmosphere, weather, locations, settings
+├── features/      atmosphere, weather, locations, settings, surfaces (widget, alerts)
 └── shared/        glass card, segmented control, option sheet
 ```
 
@@ -64,4 +64,4 @@ The UI never sees a provider's response. To change the weather source, implement
 
 Expo 58 · React Native 0.88 · Skia · Reanimated 4 · TanStack Query · Zustand · MMKV · Zod · i18next
 
-Weather, air quality, and city search by [Open-Meteo](https://open-meteo.com).
+Weather, air quality, and city search by [Open-Meteo](https://open-meteo.com). On the first launch only, [GeoJS](https://www.geojs.io) finds the city from the IP address.

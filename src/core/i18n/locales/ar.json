@@ -14,7 +14,8 @@
     "highLow": "العظمى {{high}}° · الصغرى {{low}}°",
     "vsYesterday": "مقارنةً بالأمس: {{delta}}",
     "openCities": "{{city}}. افتح قائمة المدن.",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "offline": "غير متصل. آخر تحديث {{time}}"
   },
   "feel": {
     "freezing": "شديد البرودة",
@@ -154,7 +155,8 @@
     }
   },
   "week": {
-    "title": "7 أيام"
+    "title": "7 أيام",
+    "hoursHint": "يعرض ساعات هذا اليوم أو يخفيها."
   },
   "scrubber": {
     "label": "توقعات 24 ساعة. اسحب لمعاينة ساعة."
@@ -211,15 +213,29 @@
     "locationPermission": "إذن الموقع",
     "permission": {
       "granted": "مسموح",
-      "denied": "غير مسموح",
-      "undetermined": "لم يُطلب"
+      "undetermined": "لم يُطلب",
+      "limited": "محدود",
+      "denied_can_ask": "غير مسموح",
+      "blocked": "متوقف في الإعدادات",
+      "unavailable": "غير متاح"
     },
     "reloadTitle": "هل تريد تغيير اتجاه الواجهة؟",
     "reloadNow": "سيُعاد تحميل Aether لعرض هذه اللغة بالاتجاه الصحيح.",
     "reload": "إعادة التحميل",
     "suggestedLanguage": "مقترحة لموقعك",
     "allLanguages": "كل اللغات",
-    "regionFormat": "تنسيق المنطقة"
+    "regionFormat": "تنسيق المنطقة",
+    "sky": "السماء",
+    "skyMotion": "الحركة",
+    "skyStill": "ثابتة",
+    "skyHint": "يوقف الوضع التلقائي الحركة في نمط الطاقة المنخفضة. ويوقفها دائمًا إعداد النظام \"تقليل الحركة\".",
+    "parallax": "تأثير الإمالة",
+    "alerts": "التنبيهات",
+    "morningBriefing": "ملخص الصباح",
+    "morningTime": "وقت الملخص",
+    "rainAlerts": "تنبيهات المطر",
+    "severeAlerts": "تنبيهات الطقس القاسي",
+    "alertsHint": "تستخدم التنبيهات والأداة موقعك، وإلا فأول مدينة في قائمتك. لا تصل تنبيهات المطر من 10 مساءً إلى 7 صباحًا."
   },
   "languageName": {
     "en": "الإنجليزية",
@@ -232,5 +248,37 @@
     "viewIn": "هل تريد العرض بالعربية؟",
     "switchTo": "التبديل إلى {{language}}",
     "dismiss": "أغلق الاقتراح"
+  },
+  "permission": {
+    "locationForeground": {
+      "title": "الطقس حيث أنت",
+      "body": "يستخدم Aether موقعك التقريبي لعرض الطقس المحلي."
+    },
+    "locationBackground": {
+      "title": "الطقس عند إغلاق التطبيق",
+      "body": "يستخدم Aether موقعك في الخلفية لإبقاء الطقس المحلي محدّثًا، حتى عند إغلاق التطبيق."
+    },
+    "notifications": {
+      "title": "تنبيهات الطقس",
+      "body": "احصل على ملخص صباحي، وعلى تنبيه قبل المطر أو الطقس القاسي."
+    },
+    "exactAlarm": {
+      "title": "تنبيهات في موعدها",
+      "body": "يؤخّر Android التنبيهات ما لم تسمح بالمنبّهات الدقيقة."
+    },
+    "blocked": "هذا الإذن متوقف. يمكنك تفعيله من الإعدادات.",
+    "continue": "متابعة",
+    "openSettings": "افتح الإعدادات",
+    "notNow": "ليس الآن"
+  },
+  "alerts": {
+    "morningTitle": "اليوم في {{city}}",
+    "rainTitle": "مطر في {{city}}",
+    "rainBody": "يُحتمل هطول المطر نحو {{time}}.",
+    "severeTitle": "طقس قاسٍ في {{city}}",
+    "windBody": "رياح خطيرة نحو {{time}}. ثبّت الأغراض غير المثبتة.",
+    "rainFrom": "مطر من {{time}}",
+    "rainUntil": "مطر حتى {{time}}",
+    "rainNow": "مطر الآن"
   }
 }
